@@ -595,8 +595,8 @@
     border-radius: 999px;
   }
   .fs-close {
-    background: rgba(255, 255, 255, 0.16);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(15, 29, 36, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.45);
     color: #FFF;
     font-size: 13px;
     font-weight: 800;
@@ -606,8 +606,8 @@
     font-family: inherit;
   }
   .fs-card-img {
-    max-width: 96vw;
-    max-height: 92vh;
+    max-width: 94vw;
+    max-height: 80vh;
     width: auto;
     height: auto;
     aspect-ratio: 2 / 3;
@@ -1367,7 +1367,8 @@ const SECULAR_TARGETS = [
   '👜 名牌單品',
   '💻 3C設備',
   '💎 無限課金卡',
-  '✈️ 出國旅遊'
+  '✈️ 出國旅遊',
+  '💵 現金一百萬'
 ];
 
 // ==================== State ====================
@@ -1430,16 +1431,20 @@ function updateHUD() {
   const bar = document.getElementById('demoSteps');
   bar.innerHTML = STEP_LABELS.map((label, idx) => {
     const cls = idx === state.step ? 'active' : (idx < state.step ? 'done' : '');
-    return `<button class="demo-chip ${cls}" onclick="jumpStep(${idx})">${label}</button>`;
+    return `<button class="demo-chip ${cls}" onclick="demoJump(${idx})">${label}</button>`;
   }).join('');
 }
 
-function jumpStep(idx) {
-  // Auto-fill coins realistically when jumping during meeting demo
+// 正常流程跳轉：絕對不覆蓋考生實際獲得的姓名與金幣
+function goStep(idx) {
+  state.step = idx;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// 底部 Demo 測試捷徑跳轉：僅在尚未輸入姓名時補上範例名，不覆蓋已獲得金幣
+function demoJump(idx) {
   if (!state.name && idx > 0) state.name = '林明志';
-  if (idx >= 3 && state.coins < 15) state.coins = 15;
-  if (idx >= 4 && state.coins < 40) state.coins = 40;
-  if (idx >= 5 && state.coins < 50) state.coins = 50;
   state.step = idx;
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1542,7 +1547,7 @@ function render() {
           <p class="code-hint">${state.washed ? '身心已沉澱完成，準備敲響第一關的大鑼！' : '完成現場淨手與參駕後即可點擊'}</p>
         </div>
 
-        <button class="btn btn-primary" ${state.washed ? '' : 'disabled'} onclick="jumpStep(2)">
+        <button class="btn btn-primary" ${state.washed ? '' : 'disabled'} onclick="goStep(2)">
           前往第一關：響鑼・丟沙包 ➔
         </button>
       </div>
@@ -1601,7 +1606,7 @@ function render() {
           ` : ''}
         </div>
 
-        <button class="btn btn-primary" ${state.s1Done ? '' : 'disabled'} onclick="jumpStep(3)">
+        <button class="btn btn-primary" ${state.s1Done ? '' : 'disabled'} onclick="goStep(3)">
           前往第二關：投壺立志 ➔
         </button>
       </div>
@@ -1672,7 +1677,7 @@ function render() {
           ` : `<p class="code-hint" style="color:var(--teal-dark); font-weight:800;">✅ 第二關已驗證通關！目前累積 ${state.coins} 枚智慧金幣！</p>`}
         </div>
 
-        <button class="btn btn-primary" ${state.s2Done ? '' : 'disabled'} onclick="jumpStep(4)">
+        <button class="btn btn-primary" ${state.s2Done ? '' : 'disabled'} onclick="goStep(4)">
           前往第三關：祈福緞帶・心經點燈 ➔
         </button>
       </div>
@@ -1740,8 +1745,8 @@ function render() {
           ` : ''}
         </div>
 
-        <button class="btn btn-red" ${state.s3Done ? '' : 'disabled'} onclick="jumpStep(5)">
-          🎉 集滿 50 金幣！解鎖【知命而立命】 ➔
+        <button class="btn btn-red" ${state.s3Done ? '' : 'disabled'} onclick="goStep(5)">
+          🎉 完成第三關！解鎖【知命而立命】 ➔
         </button>
       </div>
     `;
@@ -1792,7 +1797,7 @@ function render() {
           `).join('')}
         </div>
 
-        <button class="btn btn-primary" onclick="jumpStep(6)">
+        <button class="btn btn-primary" onclick="goStep(6)">
           完成撰寫・進入佛堂莊嚴祈福儀式 ➔
         </button>
       </div>
@@ -1858,7 +1863,7 @@ function render() {
           : `<p style="text-align:center; font-size:12px; color:var(--red); font-weight:700; margin:0 0 10px;">✨ 文昌金筆已圈榜！點擊上方祈福卡片即可全螢幕截圖保存！</p>`
         }
 
-        <button class="btn btn-primary" onclick="jumpStep(7)">
+        <button class="btn btn-primary" onclick="goStep(7)">
           儀式圓滿・進入終章賦歸 ➔
         </button>
       </div>
@@ -1939,7 +1944,7 @@ function startQuest() {
   }
   state.name = val;
   showToast(`📜 ${state.name} 已登錄祈福金榜！`);
-  jumpStep(1);
+  goStep(1);
 }
 
 function doWash() {
@@ -2070,7 +2075,6 @@ function stampGoldList() {
 
 // ==================== Blessing Card Canvas Renderer (1024x1536) ====================
 const cardBgImg = new Image();
-cardBgImg.crossOrigin = 'anonymous';
 cardBgImg.onload = () => {
   if (state.step === 6) drawBlessingCard();
 };
