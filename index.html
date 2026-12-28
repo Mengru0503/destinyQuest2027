@@ -2150,28 +2150,32 @@ function drawBlessingCard() {
   drawCardCenteredText(ctx, state.goalText || '金榜題名', 710, 910, 440, 44, '#8f241a', 23);
   drawCardCenteredText(ctx, state.selectedVow || '內聖修持｜定心開智慧', 710, 1072, 440, 40, '#8f241a', 22);
 
-  // 若已完成文昌金筆圈榜蓋印，於姓名框右上角蓋上硃砂印
+  // 若已完成文昌金筆圈榜蓋印，於右下角留白處蓋上清晰硃砂落款印（避免與酒紅姓名框重疊）
   if (state.stamped) {
     ctx.save();
-    ctx.translate(778, 526);
-    ctx.rotate(0.22);
+    ctx.translate(855, 1225);
+    ctx.rotate(-0.14);
+    // 柔和淺底襯托，確保在淺藍山水上依然極度清晰
     ctx.beginPath();
-    ctx.arc(0, 0, 54, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(185, 38, 24, 0.14)';
+    ctx.arc(0, 0, 68, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 250, 240, 0.9)';
+    ctx.shadowColor = 'rgba(158, 43, 22, 0.22)';
+    ctx.shadowBlur = 10;
     ctx.fill();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#b92618';
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = '#C4281C';
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, 44, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
+    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = '#b92618';
-    ctx.font = '900 28px "Noto Serif TC","Songti TC",serif';
+    ctx.fillStyle = '#C4281C';
+    ctx.font = '900 32px "Noto Serif TC","Songti TC",serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('文昌', 0, -14);
-    ctx.fillText('點榜', 0, 18);
+    ctx.fillText('文昌', 0, -17);
+    ctx.fillText('點榜', 0, 19);
     ctx.restore();
   }
 }
