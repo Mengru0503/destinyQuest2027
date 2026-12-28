@@ -1254,7 +1254,7 @@
   </div>
 </div>
 
-<script src="card-bg.js?v=2"></script>
+<script src="card-bg.js?v=3"></script>
 <script>
 // ==================== Cute SVG NPCs ====================
 const NPC_SVG = {
@@ -2077,12 +2077,12 @@ cardBgImg.onload = () => {
 cardBgImg.onerror = () => {
   if (!cardBgImg.dataset.fallbackTried) {
     cardBgImg.dataset.fallbackTried = '1';
-    cardBgImg.src = 'card-bg.webp';
+    cardBgImg.src = 'card-bg.jpg';
   }
 };
 cardBgImg.src = (typeof window.CARD_BG_DATA_URL === 'string' && window.CARD_BG_DATA_URL.length > 100)
   ? window.CARD_BG_DATA_URL
-  : 'card-bg.webp';
+  : 'card-bg.jpg';
 
 function roundRectPath(c, x, y, w, h, r) {
   c.beginPath();
@@ -2133,28 +2133,18 @@ function drawBlessingCard() {
     if (!cardBgImg.src) {
       cardBgImg.src = (typeof window.CARD_BG_DATA_URL === 'string' && window.CARD_BG_DATA_URL.length > 100)
         ? window.CARD_BG_DATA_URL
-        : 'card-bg.webp';
+        : 'card-bg.jpg';
     }
   }
 
-  // 姓名：酒紅金框
-  ctx.save();
-  ctx.shadowColor = 'rgba(95,35,20,.18)';
-  ctx.shadowBlur = 8;
-  ctx.fillStyle = '#9d2118';
-  ctx.strokeStyle = '#f2c76e';
-  ctx.lineWidth = 5;
-  roundRectPath(ctx, 245, 518, 534, 91, 45);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-  drawCardCenteredText(ctx, state.name || '準狀元', 512, 564, 480, 58, '#fffaf0', 30);
+  // 姓名：直接置中繪製於底圖中央酒紅金框牌匾內
+  drawCardCenteredText(ctx, state.name || '準狀元', 512, 564, 480, 60, '#fffaf0', 30);
 
   // 三項動態資料：智慧金幣 / 目標 / 立愿方向
   const coinsLabel = state.coins >= 50 ? '50 / 50 圓滿' : `${state.coins} / 50 枚`;
-  drawCardCenteredText(ctx, coinsLabel, 735, 758, 455, 43, '#8f241a', 23);
-  drawCardCenteredText(ctx, state.goalText || '金榜題名', 735, 916, 455, 43, '#8f241a', 23);
-  drawCardCenteredText(ctx, state.selectedVow || '內聖修持｜定心開智慧', 735, 1075, 455, 41, '#8f241a', 22);
+  drawCardCenteredText(ctx, coinsLabel, 710, 748, 440, 44, '#8f241a', 23);
+  drawCardCenteredText(ctx, state.goalText || '金榜題名', 710, 910, 440, 44, '#8f241a', 23);
+  drawCardCenteredText(ctx, state.selectedVow || '內聖修持｜定心開智慧', 710, 1072, 440, 40, '#8f241a', 22);
 
   // 若已完成文昌金筆圈榜蓋印，於姓名框右上角蓋上硃砂印
   if (state.stamped) {
