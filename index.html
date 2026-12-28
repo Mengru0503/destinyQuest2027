@@ -1254,7 +1254,7 @@
   </div>
 </div>
 
-<script src="card-bg.js"></script>
+<script src="card-bg.js?v=2"></script>
 <script>
 // ==================== Cute SVG NPCs ====================
 const NPC_SVG = {
@@ -1631,34 +1631,36 @@ function render() {
         <div class="info-grid">
           <div class="info-block gold">
             <div class="info-label">💡 道義內涵 × 現代啟發</div>
-            <p class="info-body">現代人常追逐外在誘惑（感情、流量、名牌、3C、課金、旅遊），僅能累積至 <strong>30 枚金幣（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，晉升至 <strong>40 枚金幣（四十而不惑）</strong>！</p>
+            <p class="info-body">現代人常追逐外在誘惑（感情、流量、名牌、3C、課金、旅遊），但世俗成就再多，金幣上限仍只到 <strong>30 枚（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，直接晉升至 <strong>40 枚金幣（四十而不惑）</strong>！</p>
           </div>
           <div class="info-block">
-            <div class="info-label">🏹 兩階段集幣規則</div>
-            <p class="info-body">• 階段一：投中任一世俗目標並於下方點選記錄 ➔ 金幣升至 <strong>30 枚</strong><br>• 階段二：成功投中核心「道」壺，輸入關主宣布的<strong>四字要旨</strong> ➔ 金幣晉升 <strong>40 枚</strong>！</p>
+            <div class="info-label">🏹 投壺計分規則（每人投 3～5 標）</div>
+            <p class="info-body">• 投中世俗目標：每中 1 項 <strong>+5 枚</strong>，上限 <strong>30 枚</strong>（多的不計）<br>• 投中核心【道】：不計其他，直接晉升 <strong>40 枚</strong>！<br>• 沒投中【道】或金幣較少也沒關係，完成投壺並輸入關主密語即可通關！</p>
           </div>
         </div>
 
         <div class="interactive-zone">
-          <p class="zone-title">🏺 記錄你的現場投壺成果（可複選世俗目標，最後點選【道】）</p>
+          <p class="zone-title">🏺 記錄你的現場投壺成果（勾選投中的目標，可複選／取消）</p>
           <div class="target-grid">
             ${SECULAR_TARGETS.map(t => `
               <button class="target-chip ${state.hitSecularItems.includes(t) ? 'hit' : ''}" onclick="toggleSecular('${t}')">${t}</button>
             `).join('')}
           </div>
           <div style="margin-top:8px;">
-            <button class="target-chip dao ${state.daoHit ? 'hit' : ''}" onclick="hitDao()">
-              🎯 核心目標：【道】
+            <button class="target-chip dao ${state.daoHit ? 'hit' : ''}" onclick="toggleDao()">
+              🎯 核心目標：【道】（投中直接 40 枚）
             </button>
           </div>
           <p class="code-hint">
-            ${state.hitSecularItems.length === 0 ? '① 先點選你現場投中的「世俗目標」，感受三十而立（30枚）' :
-              !state.daoHit ? '✅ 已達 30 枚！但若少了真理指引仍會迷惘，投中【道】後請點擊上方紅框按鈕！' :
-              !state.s2Done ? '🎯 已勾選【道】！請輸入第二關關主宣布的通關要旨，晉升 40 枚金幣！' :
-              '🌟 太棒了！已完成第二關認證，智慧金幣晉升 40 枚！'}
+            目前投壺結算：<strong>${calcStage2Coins()} 枚金幣</strong>
+            ${state.daoHit
+              ? '（🎯 已投中【道】！直接晉升 40 枚，上限 40）'
+              : (state.hitSecularItems.length > 0
+                ? '（世俗目標上限 30 枚；沒投中【道】也能直接輸入密語通關！）'
+                : '（請依實際投中項目勾選，沒投中也可以直接輸入關主密語通關）')}
           </p>
 
-          ${state.daoHit && !state.s2Done ? `
+          ${!state.s2Done ? `
             <div class="passcode-box">
               <div class="passcode-label">🔐 第二關・關主通關驗證</div>
               <div class="passcode-row">
@@ -1667,7 +1669,7 @@ function render() {
               </div>
               <p id="errS2" class="field-error">❌ 密語不正確喔，請向第二關關主確認！</p>
             </div>
-          ` : ''}
+          ` : `<p class="code-hint" style="color:var(--teal-dark); font-weight:800;">✅ 第二關已驗證通關！目前累積 ${state.coins} 枚智慧金幣！</p>`}
         </div>
 
         <button class="btn btn-primary" ${state.s2Done ? '' : 'disabled'} onclick="jumpStep(4)">
@@ -1979,29 +1981,44 @@ function verifyStage1() {
   render();
 }
 
+function calcStage2Coins() {
+  const base = 15;
+  if (state.daoHit) return 40;
+  return Math.min(30, base + state.hitSecularItems.length * 5);
+}
+
 function toggleSecular(label) {
+  if (state.s2Done) return;
   const idx = state.hitSecularItems.indexOf(label);
   if (idx >= 0) {
     state.hitSecularItems.splice(idx, 1);
   } else {
     state.hitSecularItems.push(label);
-    if (state.coins < 30) {
-      addCoinsTo(30, '🪙 投中世俗目標！累積 30 枚（三十而立）');
-    }
   }
+  state.coins = calcStage2Coins();
+  updateHUD();
   render();
 }
 
-function hitDao() {
-  state.daoHit = true;
-  showToast('🎯 已勾選核心【道】！請輸入第二關關主密語領取 40 枚金幣');
+function toggleDao() {
+  if (state.s2Done) return;
+  state.daoHit = !state.daoHit;
+  state.coins = calcStage2Coins();
+  if (state.daoHit) {
+    showToast('🎯 投中核心【道】！本關金幣直接晉升 40 枚！');
+  }
+  updateHUD();
   render();
 }
 
 function verifyStage2() {
   if (!checkPasscode('s2', 'codeS2', 'errS2')) return;
   state.s2Done = true;
-  addCoinsTo(40, '🎯 第二關驗證通關！晉升 40 枚（四十而不惑）');
+  state.coins = calcStage2Coins();
+  const pill = document.getElementById('coinPill');
+  pill.classList.add('bump');
+  setTimeout(() => pill.classList.remove('bump'), 350);
+  showToast(`🎯 第二關通關！目前累積 ${state.coins} 枚智慧金幣！`);
   render();
 }
 
@@ -2022,7 +2039,7 @@ function lightLamp() {
   }
   state.goalText = val;
   state.lampLit = true;
-  showToast('🪷 心燈已點亮！請輸入第三關關主密語集滿 50 枚金幣');
+  showToast('🪷 心燈已點亮！請輸入第三關關主密語領取 +10 金幣');
   render();
 }
 
@@ -2034,7 +2051,8 @@ function verifyStage3() {
   }
   if (!checkPasscode('s3', 'codeS3', 'errS3')) return;
   state.s3Done = true;
-  addCoinsTo(50, '🪷 第三關驗證通關！集滿 50 / 50 枚智慧金幣！');
+  const finalCoins = Math.min(50, state.coins + 10);
+  addCoinsTo(finalCoins, `🪷 第三關通關（+10 金幣）！累積 ${finalCoins} / 50 枚！`);
   render();
 }
 
@@ -2052,12 +2070,19 @@ function stampGoldList() {
 
 // ==================== Blessing Card Canvas Renderer (1024x1536) ====================
 const cardBgImg = new Image();
-if (typeof CARD_BG_DATA_URL !== 'undefined') {
-  cardBgImg.src = CARD_BG_DATA_URL;
-}
+cardBgImg.crossOrigin = 'anonymous';
 cardBgImg.onload = () => {
   if (state.step === 6) drawBlessingCard();
 };
+cardBgImg.onerror = () => {
+  if (!cardBgImg.dataset.fallbackTried) {
+    cardBgImg.dataset.fallbackTried = '1';
+    cardBgImg.src = 'card-bg.webp';
+  }
+};
+cardBgImg.src = (typeof window.CARD_BG_DATA_URL === 'string' && window.CARD_BG_DATA_URL.length > 100)
+  ? window.CARD_BG_DATA_URL
+  : 'card-bg.webp';
 
 function roundRectPath(c, x, y, w, h, r) {
   c.beginPath();
@@ -2094,10 +2119,23 @@ function drawCardCenteredText(ctx, text, x, y, maxWidth, startSize, color, minSi
 
 function drawBlessingCard() {
   const canvas = document.getElementById('blessingCardCanvas');
-  if (!canvas || !cardBgImg.complete || !cardBgImg.naturalWidth) return;
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(cardBgImg, 0, 0, 1024, 1536);
+
+  if (cardBgImg.complete && cardBgImg.naturalWidth > 0) {
+    ctx.drawImage(cardBgImg, 0, 0, 1024, 1536);
+  } else {
+    // 圖片載入中先繪製宣紙底色並掛載完成後重繪，避免空白
+    ctx.fillStyle = '#FAF5E8';
+    ctx.fillRect(0, 0, 1024, 1536);
+    cardBgImg.addEventListener('load', drawBlessingCard, { once: true });
+    if (!cardBgImg.src) {
+      cardBgImg.src = (typeof window.CARD_BG_DATA_URL === 'string' && window.CARD_BG_DATA_URL.length > 100)
+        ? window.CARD_BG_DATA_URL
+        : 'card-bg.webp';
+    }
+  }
 
   // 姓名：酒紅金框
   ctx.save();
@@ -2113,7 +2151,7 @@ function drawBlessingCard() {
   drawCardCenteredText(ctx, state.name || '準狀元', 512, 564, 480, 58, '#fffaf0', 30);
 
   // 三項動態資料：智慧金幣 / 目標 / 立愿方向
-  const coinsLabel = state.coins >= 50 ? '50 / 50 圓滿' : `${state.coins} / 50`;
+  const coinsLabel = state.coins >= 50 ? '50 / 50 圓滿' : `${state.coins} / 50 枚`;
   drawCardCenteredText(ctx, coinsLabel, 735, 758, 455, 43, '#8f241a', 23);
   drawCardCenteredText(ctx, state.goalText || '金榜題名', 735, 916, 455, 43, '#8f241a', 23);
   drawCardCenteredText(ctx, state.selectedVow || '內聖修持｜定心開智慧', 735, 1075, 455, 41, '#8f241a', 22);
