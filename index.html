@@ -504,48 +504,140 @@
   }
   .vow-option.selected .vow-tag { background: var(--red); }
 
-  /* Honor Roll Red Certificate (金榜題名) */
+  /* Honor Roll Key-Visual Certificate (金榜題名・主視覺底圖) */
   .gold-list {
-    background: linear-gradient(160deg, #B92618 0%, #8E1A10 100%);
-    border: 4px double #F3CF7A;
-    border-radius: 14px;
-    padding: 18px 16px;
-    color: #FBE4A8;
+    background:
+      linear-gradient(180deg, rgba(250, 245, 232, 0.12) 0%, rgba(250, 245, 232, 0.78) 38%, rgba(250, 245, 232, 0.94) 100%),
+      url('banner.jpg') center top / cover no-repeat;
+    border: 3px double var(--gold);
+    border-radius: 16px;
+    padding: 108px 16px 18px;
+    color: var(--teal-dark);
     text-align: center;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 12px 26px rgba(142, 26, 16, 0.35);
+    box-shadow: 0 14px 30px rgba(21, 74, 100, 0.22);
     margin: 12px 0;
   }
+  .gold-list::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(200, 150, 62, 0.55);
+    border-radius: 11px;
+    pointer-events: none;
+  }
+  .gold-list-inner {
+    position: relative;
+    z-index: 2;
+    background: rgba(255, 253, 247, 0.88);
+    backdrop-filter: blur(4px);
+    border: 1.5px solid rgba(200, 150, 62, 0.5);
+    border-radius: 12px;
+    padding: 14px 12px 14px;
+    box-shadow: 0 4px 14px rgba(21, 74, 100, 0.1);
+  }
   .gold-list-title {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 900;
     letter-spacing: 6px;
-    color: #FFE49E;
-    margin: 0 0 8px;
+    color: var(--red-deep);
+    margin: 2px 0 6px;
   }
   .gold-list-name {
-    font-size: 28px;
+    font-size: 27px;
     font-weight: 900;
-    color: #FFF;
+    color: var(--teal-dark);
     display: inline-block;
-    padding: 6px 20px;
-    border: 2.5px solid #FFE49E;
+    padding: 4px 22px;
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, #FFFDF7, #FBF1D9);
     border-radius: 999px;
-    margin: 8px 0;
+    margin: 6px 0 8px;
     position: relative;
+  }
+  .gold-list-goal {
+    background: rgba(21, 74, 100, 0.07);
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 8px 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: left;
+  }
+  .gold-list-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    margin-top: 4px;
   }
   .stamp-circle {
     position: absolute;
-    right: -12px; top: -12px;
-    width: 36px; height: 36px;
+    right: -16px; top: -14px;
+    width: 40px; height: 40px;
     border-radius: 50%;
-    border: 2.5px solid #FFE49E;
-    background: rgba(255, 228, 158, 0.18);
-    color: #FFE49E;
+    border: 2.5px solid var(--red);
+    background: rgba(200, 68, 39, 0.14);
+    color: var(--red);
     font-size: 11px; font-weight: 900;
     display: grid; place-items: center;
     transform: rotate(14deg);
+    line-height: 1.1;
+  }
+
+  /* Passcode Verification & Error Shake */
+  .passcode-box {
+    background: #FFFDF8;
+    border: 1.5px solid rgba(200, 150, 62, 0.55);
+    border-radius: 14px;
+    padding: 13px 12px;
+    margin-top: 10px;
+    text-align: left;
+  }
+  .passcode-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--red-deep);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .passcode-row {
+    display: flex;
+    gap: 8px;
+  }
+  .passcode-row .input-field {
+    margin-bottom: 0;
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .passcode-row .btn {
+    width: auto;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .field-error {
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 700;
+    margin: 6px 0 0;
+    display: none;
+  }
+  .field-error.show { display: block; }
+  .input-field.invalid {
+    border-color: var(--red);
+    background: #FFF6F4;
+    animation: shakeX 0.35s ease;
+  }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
   }
 
   /* Timeline Roadmap inside Ritual */
@@ -1196,6 +1288,23 @@ const NPC_SVG = {
   `
 };
 
+// ==================== Stage Host Passcodes (關主通關要旨／驗證碼) ====================
+// 每關為四字道義要旨（不出現在關卡文案中，防止考生猜測），並附一組關主備用數字碼
+const PASSCODES = {
+  s1: ['自參自悟', '1515'],
+  s2: ['以道為歸', '3040'],
+  s3: ['觀照自在', '5050']
+};
+
+const SECULAR_TARGETS = [
+  '💘 男/女朋友',
+  '📱 流量密碼',
+  '👜 名牌單品',
+  '💻 3C設備',
+  '💎 無限課金卡',
+  '✈️ 出國旅遊'
+];
+
 // ==================== State ====================
 const state = {
   step: 0,
@@ -1204,13 +1313,13 @@ const state = {
   washed: false,
   gongHits: 0,
   s1Done: false,
-  secularHit: false,
+  hitSecularItems: [],
   daoHit: false,
   s2Done: false,
   lampLit: false,
-  wishText: '',
+  goalText: '',
   s3Done: false,
-  selectedVow: '學道',
+  selectedVow: '內聖修持｜定心開智慧',
   s4Done: false,
   stamped: false
 };
@@ -1274,8 +1383,8 @@ function jumpStep(idx) {
 function resetDemo() {
   Object.assign(state, {
     step: 0, name: '', coins: 0, washed: false, gongHits: 0, s1Done: false,
-    secularHit: false, daoHit: false, s2Done: false, lampLit: false, wishText: '',
-    s3Done: false, selectedVow: '學道', s4Done: false, stamped: false
+    hitSecularItems: [], daoHit: false, s2Done: false, lampLit: false, goalText: '',
+    s3Done: false, selectedVow: '內聖修持｜定心開智慧', s4Done: false, stamped: false
   });
   render();
   showToast('已重置 Demo，從報到開始體驗！');
@@ -1321,7 +1430,8 @@ function render() {
 
         <div class="interactive-zone">
           <p class="zone-title">✍️ 登錄祈福金榜・領取專屬闖關令</p>
-          <input id="nameInput" class="input-field" type="text" placeholder="請輸入考生姓名（例如：陳小安）" value="${state.name}" />
+          <input id="nameInput" class="input-field" type="text" placeholder="請輸入考生真實姓名（必填，將印於專屬金榜）" value="${state.name}" oninput="clearNameError()" />
+          <p id="nameError" class="field-error" style="margin: -4px 0 10px; text-align:left;">⚠️ 請先輸入考生姓名，才能登錄金榜進入下一關喔！</p>
           <button class="btn btn-red" onclick="startQuest()">🔥 金榜報到・開啟闖關之旅</button>
         </div>
       </div>
@@ -1397,11 +1507,11 @@ function render() {
         <div class="info-grid">
           <div class="info-block gold">
             <div class="info-label">💡 道義內涵 × 現代啟發</div>
-            <p class="info-body">象徵人生進入<strong>「十五志於學」</strong>的階段。人世間事事皆是學問；唯有不斷學習與虛心請益，才能自參自悟、明辨真理，避免因無知而產生無明與妄想。</p>
+            <p class="info-body">象徵人生進入<strong>「十五志於學」</strong>的階段。人世間事事皆是學問；唯有不斷學習與虛心請益，才能深入體悟、明辨真理，避免因無知而產生無明與妄想。</p>
           </div>
           <div class="info-block">
             <div class="info-label">🎯 現場通關任務</div>
-            <p class="info-body">1. 大力敲響現場銅鑼，喊出自己的學習決心。<br>2. 完成丟沙包挑戰，請關主確認後即可領取 <strong>15 枚智慧金幣</strong>！</p>
+            <p class="info-body">1. 大力敲響現場銅鑼，喊出自己的學習決心。<br>2. 完成丟沙包挑戰，聆聽關主宣布<strong>本關四字要旨（或驗證碼）</strong>並輸入，即可獲得 <strong>15 枚智慧金幣</strong>！</p>
           </div>
         </div>
 
@@ -1411,14 +1521,24 @@ function render() {
             <div class="gong-inner">志</div>
           </div>
           <p class="code-hint" id="gongHint">
-            ${state.s1Done ? '🎉 已完成第一關！獲得 15 枚智慧金幣！' : '點擊上方銅鑼敲響「志於學」之聲（或完成現場挑戰後由關主認證）'}
+            ${state.s1Done ? '🎉 已通過關主驗證！獲得 15 枚智慧金幣！' : '點擊上方銅鑼敲響「志於學」之聲，完成現場挑戰後向關主領取通關密語'}
           </p>
+
+          ${!state.s1Done ? `
+            <div class="passcode-box">
+              <div class="passcode-label">🔐 第一關・關主通關驗證</div>
+              <div class="passcode-row">
+                <input id="codeS1" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
+                <button class="btn btn-gold" onclick="verifyStage1()">驗證通關</button>
+              </div>
+              <p id="errS1" class="field-error">❌ 密語不正確喔，請向第一關關主確認！</p>
+            </div>
+          ` : ''}
         </div>
 
-        ${state.s1Done
-          ? `<button class="btn btn-primary" onclick="jumpStep(3)">前往第二關：投壺立志 ➔</button>`
-          : `<button class="btn btn-gold" onclick="completeStage1()">🏅 關主認證通關・領取 15 枚金幣</button>`
-        }
+        <button class="btn btn-primary" ${state.s1Done ? '' : 'disabled'} onclick="jumpStep(3)">
+          前往第二關：投壺立志 ➔
+        </button>
       </div>
     `;
     return;
@@ -1446,34 +1566,46 @@ function render() {
         <div class="info-grid">
           <div class="info-block gold">
             <div class="info-label">💡 道義內涵 × 現代啟發</div>
-            <p class="info-body">世人多半追求外在物質成就（現代五子登科：財富、名利、玩樂、外貌、地位），僅能累積至 <strong>30 枚金幣（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，晉升至 <strong>40 枚金幣（四十而不惑）</strong>！</p>
+            <p class="info-body">現代人常追逐外在誘惑（感情、流量、名牌、3C、課金、旅遊），僅能累積至 <strong>30 枚金幣（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，晉升至 <strong>40 枚金幣（四十而不惑）</strong>！</p>
           </div>
           <div class="info-block">
             <div class="info-label">🏹 兩階段集幣規則</div>
-            <p class="info-body">• 階段一：投中任一世俗目標 ➔ 金幣升至 <strong>30 枚</strong><br>• 階段二：成功投中核心「道」壺 ➔ 金幣晉升 <strong>40 枚</strong>！</p>
+            <p class="info-body">• 階段一：投中任一世俗目標並於下方點選記錄 ➔ 金幣升至 <strong>30 枚</strong><br>• 階段二：成功投中核心「道」壺，輸入關主宣布的<strong>四字要旨</strong> ➔ 金幣晉升 <strong>40 枚</strong>！</p>
           </div>
         </div>
 
         <div class="interactive-zone">
-          <p class="zone-title">🏺 記錄你的現場投壺成果（請依序點擊體驗兩階段）</p>
+          <p class="zone-title">🏺 記錄你的現場投壺成果（可複選世俗目標，最後點選【道】）</p>
           <div class="target-grid">
-            ${['💰 財富', '🏆 名利', '🎮 玩樂', '✨ 外貌', '👑 地位'].map(t => `
-              <button class="target-chip ${state.secularHit ? 'hit' : ''}" onclick="hitSecular()">${t}</button>
+            ${SECULAR_TARGETS.map(t => `
+              <button class="target-chip ${state.hitSecularItems.includes(t) ? 'hit' : ''}" onclick="toggleSecular('${t}')">${t}</button>
             `).join('')}
           </div>
           <div style="margin-top:8px;">
             <button class="target-chip dao ${state.daoHit ? 'hit' : ''}" onclick="hitDao()">
-              🎯 核心目標：【道】（投中晉升 40 枚）
+              🎯 核心目標：【道】
             </button>
           </div>
           <p class="code-hint">
-            ${!state.secularHit ? '① 先投中「世俗目標」，感受三十而立（30枚）' :
-              !state.daoHit ? '✅ 已達 30 枚！但若少了真理指引仍會迷惘，快投中【道】突破四十而不惑！' :
-              '🌟 太棒了！投中【道】字核心，智慧金幣晉升 40 枚！'}
+            ${state.hitSecularItems.length === 0 ? '① 先點選你現場投中的「世俗目標」，感受三十而立（30枚）' :
+              !state.daoHit ? '✅ 已達 30 枚！但若少了真理指引仍會迷惘，投中【道】後請點擊上方紅框按鈕！' :
+              !state.s2Done ? '🎯 已勾選【道】！請輸入第二關關主宣布的通關要旨，晉升 40 枚金幣！' :
+              '🌟 太棒了！已完成第二關認證，智慧金幣晉升 40 枚！'}
           </p>
+
+          ${state.daoHit && !state.s2Done ? `
+            <div class="passcode-box">
+              <div class="passcode-label">🔐 第二關・關主通關驗證</div>
+              <div class="passcode-row">
+                <input id="codeS2" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
+                <button class="btn btn-gold" onclick="verifyStage2()">驗證通關</button>
+              </div>
+              <p id="errS2" class="field-error">❌ 密語不正確喔，請向第二關關主確認！</p>
+            </div>
+          ` : ''}
         </div>
 
-        <button class="btn btn-primary" ${state.daoHit ? '' : 'disabled'} onclick="jumpStep(4)">
+        <button class="btn btn-primary" ${state.s2Done ? '' : 'disabled'} onclick="jumpStep(4)">
           前往第三關：祈福緞帶・心經點燈 ➔
         </button>
       </div>
@@ -1503,17 +1635,19 @@ function render() {
         <div class="info-grid">
           <div class="info-block gold">
             <div class="info-label">💡 道義內涵 × 現代啟發</div>
-            <p class="info-body">透過抄經「觀自在、行深般若」，去除五蘊干擾與考前胡思亂想，邁向<strong>「五十而知天命」</strong>，建立從容穩定的聖賢思維。</p>
+            <p class="info-body">透過靜心抄經行深般若，去除五蘊干擾與考前胡思亂想，邁向<strong>「五十而知天命」</strong>，建立從容穩定的聖賢思維。</p>
           </div>
           <div class="info-block">
-            <div class="info-label">🪷 現場雙任務</div>
-            <p class="info-body">1. 書寫<strong>祈福緞帶</strong>（對自己的期許與目標）並繫上祈福樹。<br>2. 靜心抄寫《心經》片段，點亮一盞實體<strong>「智慧燈」</strong>。</p>
+            <div class="info-label">🪷 現場通關流程</div>
+            <p class="info-body">1. 靜心抄寫《心經》片段。<br>2. 抄完心經後，領取一張專屬<strong>「佛語小卡」</strong>，並點亮一盞實體<strong>「智慧燈」</strong>。<br>3. 在下方填寫你的<strong>報考目標或立願目標</strong>（會印上最後專屬金榜！）並輸入關主密語，即可集滿 <strong>50 枚金幣</strong>！</p>
           </div>
         </div>
 
         <div class="interactive-zone">
-          <p class="zone-title">🪷 在手機寫下緞帶期許，並點亮智慧蓮花燈</p>
-          <input id="wishInput" class="input-field" type="text" placeholder="寫下給自己的一句期許（例：冷靜應考、全力以赴）" value="${state.wishText}" oninput="state.wishText = this.value" />
+          <p class="zone-title">🪷 寫下報考／立願目標（將放上專屬金榜），並點亮智慧燈</p>
+          <input id="goalInput" class="input-field" type="text" placeholder="請輸入你的報考目標或立願目標（例：考上理想高中／冷靜發揮實力）" value="${state.goalText}" oninput="state.goalText = this.value; clearGoalError();" />
+          <p id="goalError" class="field-error" style="margin: -4px 0 8px; text-align:left;">⚠️ 請先填寫你的報考目標或立願目標，之後會呈現在專屬金榜上喔！</p>
+
           <div class="lamp-stage ${state.lampLit ? 'lit' : ''}" onclick="lightLamp()">
             <svg viewBox="0 0 80 80" width="66" height="66">
               <path d="M40 16 C48 28, 52 38, 40 46 C28 38, 32 28, 40 16 Z" fill="${state.lampLit ? '#FFF5B8' : '#6A7D88'}"/>
@@ -1522,11 +1656,24 @@ function render() {
             </svg>
           </div>
           <p class="code-hint">
-            ${state.lampLit ? '✨ 智慧燈已點亮！恭喜集滿 50 / 50 枚智慧金幣！' : '點擊蓮花燈點亮光明，解鎖最後 10 枚金幣'}
+            ${!state.lampLit ? '填好目標後，點擊蓮花燈同步點亮心燈' :
+              !state.s3Done ? '✨ 心燈已點亮！請輸入第三關關主宣布的通關要旨，領取最後 10 枚金幣！' :
+              '🎉 智慧燈圓滿點亮！恭喜集滿 50 / 50 枚智慧金幣！'}
           </p>
+
+          ${state.lampLit && !state.s3Done ? `
+            <div class="passcode-box">
+              <div class="passcode-label">🔐 第三關・關主通關驗證</div>
+              <div class="passcode-row">
+                <input id="codeS3" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
+                <button class="btn btn-gold" onclick="verifyStage3()">驗證通關</button>
+              </div>
+              <p id="errS3" class="field-error">❌ 密語不正確喔，請向第三關關主確認！</p>
+            </div>
+          ` : ''}
         </div>
 
-        <button class="btn btn-red" ${state.lampLit ? '' : 'disabled'} onclick="jumpStep(5)">
+        <button class="btn btn-red" ${state.s3Done ? '' : 'disabled'} onclick="jumpStep(5)">
           🎉 集滿 50 金幣！解鎖【知命而立命】 ➔
         </button>
       </div>
@@ -1537,9 +1684,9 @@ function render() {
   // STEP 5: Petition & Vow Card (15:10-15:50)
   if (state.step === 5) {
     const vows = [
-      { key: '開道', title: '開道｜廣結善緣', desc: '帶朋友來參與班程、協助班務推動，把好能量分享給更多人。' },
-      { key: '學道', title: '學道｜精進不懈', desc: '立定高一進入忠恕學院二班一年級，持續培養品格與智慧。' },
-      { key: '辦道', title: '辦道｜渡人成全', desc: '在生活中樂於助人、關懷同學與親友，實踐渡人成全的精神。' }
+      { key: '內聖修持｜定心開智慧', tag: '內聖修持', title: '內聖修持｜定心開智慧', desc: '安定身心、涵養德性，在面對壓力與挑戰時保持清明智慧。' },
+      { key: '班程精進｜法喜廣結緣', tag: '班程精進', title: '班程精進｜法喜廣結緣', desc: '持續參與道場班程精進學習，並邀約親友同行、法喜廣結善緣。' },
+      { key: '道場護持｜服務回饋', tag: '道場護持', title: '道場護持｜服務回饋', desc: '學習感恩與付出，在能力所及之處服務道場、回饋大眾。' }
     ];
     c.innerHTML = `
       <div class="card">
@@ -1569,7 +1716,7 @@ function render() {
           <p class="zone-title">📌 先在手機構思你的「立愿方向」（點選一個）</p>
           ${vows.map(v => `
             <div class="vow-option ${state.selectedVow === v.key ? 'selected' : ''}" onclick="selectVow('${v.key}')">
-              <span class="vow-tag">${v.key}</span>
+              <span class="vow-tag">${v.tag}</span>
               <div>
                 <div style="font-size:13.5px; font-weight:800; color:var(--teal-dark);">${v.title}</div>
                 <div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">${v.desc}</div>
@@ -1628,18 +1775,25 @@ function render() {
           </div>
         </div>
 
-        <!-- Exclusive Digital Gold List -->
+        <!-- Exclusive Digital Gold List with Key Visual Background -->
         <div class="gold-list">
-          <div style="font-size:11px; letter-spacing:2px; opacity:0.85;">116年考生祈福會・專屬榮譽</div>
-          <div class="gold-list-title serif">金 榜 題 名</div>
-          <div class="gold-list-name serif">
-            ${state.name || '林明志'}
-            ${state.stamped ? '<div class="stamp-circle">文昌<br>點榜</div>' : ''}
+          <div class="gold-list-inner">
+            <div style="font-size:11px; letter-spacing:2px; color:var(--gold); font-weight:800;">116年考生祈福會・專屬榮譽榜單</div>
+            <div class="gold-list-title serif">金 榜 題 名</div>
+            <div class="gold-list-name serif">
+              ${state.name || '準狀元'}
+              ${state.stamped ? '<div class="stamp-circle">文昌<br>點榜</div>' : ''}
+            </div>
+            <div class="gold-list-goal">
+              🎯 報考／立願目標：${state.goalText || '全力以赴、金榜題名'}
+            </div>
+            <div class="gold-list-meta">
+              🌟 立愿方向：${state.selectedVow}
+            </div>
+            <div class="gold-list-meta" style="color:var(--gold); margin-top:2px;">
+              🪙 智慧金幣：50 / 50 圓滿
+            </div>
           </div>
-          <div style="font-size:12.5px; margin-top:6px; opacity:0.95;">
-            智慧金幣：50 / 50 圓滿 ｜ 立愿方向：【${state.selectedVow}】
-          </div>
-          ${state.wishText ? `<div style="font-size:12px; margin-top:4px; color:#FFE49E;">「${state.wishText}」</div>` : ''}
         </div>
 
         ${!state.stamped
@@ -1698,9 +1852,34 @@ function render() {
 }
 
 // ==================== Actions ====================
+function clearNameError() {
+  const inp = document.getElementById('nameInput');
+  const err = document.getElementById('nameError');
+  if (inp) inp.classList.remove('invalid');
+  if (err) err.classList.remove('show');
+}
+
+function clearGoalError() {
+  const inp = document.getElementById('goalInput');
+  const err = document.getElementById('goalError');
+  if (inp) inp.classList.remove('invalid');
+  if (err) err.classList.remove('show');
+}
+
 function startQuest() {
-  const val = document.getElementById('nameInput').value.trim();
-  state.name = val || '林明志';
+  const inp = document.getElementById('nameInput');
+  const err = document.getElementById('nameError');
+  const val = inp.value.trim();
+  if (!val) {
+    inp.classList.remove('invalid');
+    void inp.offsetWidth;
+    inp.classList.add('invalid');
+    err.classList.add('show');
+    inp.focus();
+    showToast('⚠️ 請先輸入考生姓名才能進入下一關喔！');
+    return;
+  }
+  state.name = val;
   showToast(`📜 ${state.name} 已登錄祈福金榜！`);
   jumpStep(1);
 }
@@ -1722,32 +1901,84 @@ function hitGong() {
   }
 }
 
-function completeStage1() {
+function checkPasscode(stageKey, inputId, errId) {
+  const inp = document.getElementById(inputId);
+  const err = document.getElementById(errId);
+  const val = inp.value.trim().replace(/\s+/g, '');
+  if (PASSCODES[stageKey].includes(val)) {
+    return true;
+  }
+  inp.classList.remove('invalid');
+  void inp.offsetWidth;
+  inp.classList.add('invalid');
+  err.classList.add('show');
+  showToast('❌ 密語不正確，請向現場關主確認！');
+  return false;
+}
+
+function verifyStage1() {
+  if (!checkPasscode('s1', 'codeS1', 'errS1')) return;
   state.s1Done = true;
-  addCoinsTo(15, '🪙 第一關通關！獲得 15 枚智慧金幣！');
+  addCoinsTo(15, '🪙 第一關驗證通關！獲得 15 枚智慧金幣！');
   render();
 }
 
-function hitSecular() {
-  if (!state.secularHit) {
-    state.secularHit = true;
-    addCoinsTo(30, '🪙 投中世俗目標！累積 30 枚（三十而立）');
-    render();
+function toggleSecular(label) {
+  const idx = state.hitSecularItems.indexOf(label);
+  if (idx >= 0) {
+    state.hitSecularItems.splice(idx, 1);
+  } else {
+    state.hitSecularItems.push(label);
+    if (state.coins < 30) {
+      addCoinsTo(30, '🪙 投中世俗目標！累積 30 枚（三十而立）');
+    }
   }
+  render();
 }
 
 function hitDao() {
-  state.secularHit = true;
   state.daoHit = true;
+  showToast('🎯 已勾選核心【道】！請輸入第二關關主密語領取 40 枚金幣');
+  render();
+}
+
+function verifyStage2() {
+  if (!checkPasscode('s2', 'codeS2', 'errS2')) return;
   state.s2Done = true;
-  addCoinsTo(40, '🎯 投中核心「道」！晉升 40 枚（四十而不惑）');
+  addCoinsTo(40, '🎯 第二關驗證通關！晉升 40 枚（四十而不惑）');
   render();
 }
 
 function lightLamp() {
+  const inp = document.getElementById('goalInput');
+  const err = document.getElementById('goalError');
+  const val = (inp ? inp.value : state.goalText).trim();
+  if (!val) {
+    if (inp) {
+      inp.classList.remove('invalid');
+      void inp.offsetWidth;
+      inp.classList.add('invalid');
+      inp.focus();
+    }
+    if (err) err.classList.add('show');
+    showToast('⚠️ 請先輸入報考目標或立願目標再點亮智慧燈！');
+    return;
+  }
+  state.goalText = val;
   state.lampLit = true;
+  showToast('🪷 心燈已點亮！請輸入第三關關主密語集滿 50 枚金幣');
+  render();
+}
+
+function verifyStage3() {
+  const val = state.goalText.trim();
+  if (!val) {
+    showToast('⚠️ 請先輸入報考目標或立願目標！');
+    return;
+  }
+  if (!checkPasscode('s3', 'codeS3', 'errS3')) return;
   state.s3Done = true;
-  addCoinsTo(50, '🪷 智慧燈點亮！集滿 50 / 50 枚智慧金幣！');
+  addCoinsTo(50, '🪷 第三關驗證通關！集滿 50 / 50 枚智慧金幣！');
   render();
 }
 
