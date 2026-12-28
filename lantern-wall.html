@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>116年考生祈福會｜歷年祈福天燈成果牆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #3B1908;
+    --ink-deep: #2B1105;
+    --seal-red: #B2281C;
+    --gold: #D9A441;
+    --teal: #154A64;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #102530;
+    font-family: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif;
+  }
+
+  /* 16:9 Stage Container (fills screen cleanly while keeping 16:9 framing) */
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: url("assets/bg_16x9_no_lanterns.png") center center / cover no-repeat;
+  }
+
+  /* Soft atmospheric light shimmer over sky */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 28%, rgba(255, 248, 224, 0.22) 0%, transparent 62%);
+    pointer-events: none;
+    animation: skyBreathe 9s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+  @keyframes skyBreathe {
+    0% { opacity: 0.45; }
+    100% { opacity: 0.95; }
+  }
+
+  /* Ambient distant floating golden dust motes */
+  .ambient-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .mote {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 244, 198, 0.95), rgba(240, 196, 98, 0));
+    animation: moteRise linear infinite;
+  }
+  @keyframes moteRise {
+    0%   { transform: translateY(105vh) translateX(0); opacity: 0; }
+    15%  { opacity: 0.85; }
+    85%  { opacity: 0.65; }
+    100% { transform: translateY(-12vh) translateX(35px); opacity: 0; }
+  }
+
+  /* Subtle top-left title watermark */
+  .stage-header {
+    position: absolute;
+    top: 2.4vh;
+    left: 2.6vw;
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0.9;
+  }
+  .header-seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(178, 40, 28, 0.9);
+    border: 1.5px solid #F3CF7A;
+    color: #FFF9EB;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(21, 74, 100, 0.2);
+  }
+  .header-text {
+    color: #154A64;
+    text-shadow: 0 1px 10px rgba(255, 252, 244, 0.95);
+  }
+  .header-title {
+    font-size: clamp(16px, 1.5vw, 24px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    line-height: 1.2;
+  }
+  .header-sub {
+    font-size: clamp(11px, 0.9vw, 14px);
+    color: #7D5518;
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+  }
+
+  /* Background Ascending Layer (zoomed-out lanterns drifting into sky) */
+  .bg-sky-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Foreground Showcase Layer (active 1-3 lanterns) */
+  .fg-showcase-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  /* ==================== Lantern Entity ==================== */
+  .lantern-unit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform, opacity;
+    transform-origin: center center;
+  }
+
+  .lantern-sway {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: gentleSway var(--sway-dur, 5.5s) ease-in-out infinite alternate;
+    transform-origin: 50% 85%;
+  }
+  @keyframes gentleSway {
+    0%   { transform: rotate(-1.6deg) translateY(0px); }
+    100% { transform: rotate(1.6deg) translateY(-10px); }
+  }
+
+  .lantern-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 26px rgba(188, 112, 32, 0.34));
+    transition: filter 2.5s ease;
+  }
+  .lantern-unit.is-hero .lantern-img {
+    filter: drop-shadow(0 0 28px rgba(248, 198, 86, 0.65));
+    animation: heroPulse 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes heroPulse {
+    0%   { filter: drop-shadow(0 0 22px rgba(248, 198, 86, 0.52)); }
+    100% { filter: drop-shadow(0 0 38px rgba(255, 218, 118, 0.88)); }
+  }
+
+  /* Calligraphy Text Overlay precisely placed inside the glowing lantern body */
+  .lantern-writing {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--ink-deep);
+    transition: filter 3.5s ease, opacity 3.5s ease;
+  }
+
+  /* Standard lantern text box (centered inside lantern face) */
+  .lantern-unit.is-std .lantern-writing {
+    top: 13%;
+    left: 14%;
+    width: 72%;
+    height: 69%;
+    padding: 6% 6%;
+    background: radial-gradient(ellipse at center, rgba(255, 245, 216, 0.72) 0%, rgba(255, 236, 188, 0.44) 68%, rgba(255, 224, 155, 0) 100%);
+    border-radius: 36% 36% 28% 28%;
+    overflow: hidden;
+  }
+
+  /* Hero gold lantern text box (precisely over upper-right glowing lantern body!) */
+  .lantern-unit.is-hero .lantern-writing {
+    top: 16%;
+    left: 42.5%;
+    width: 43%;
+    height: 39.5%;
+    padding: 3.5% 4%;
+    background: radial-gradient(ellipse at center, rgba(255, 249, 226, 0.80) 0%, rgba(255, 238, 188, 0.52) 68%, rgba(255, 225, 145, 0) 100%);
+    border-radius: 38% 38% 28% 28%;
+    overflow: hidden;
+  }
+
+  .lantern-badge {
+    display: inline-block;
+    font-size: var(--badge-fs, 12px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+  }
+  .lantern-badge.master {
+    background: rgba(178, 40, 28, 0.9);
+    color: #FFEBB3;
+    border: 1px solid #F4CF74;
+  }
+  .lantern-badge.ok {
+    background: rgba(178, 40, 28, 0.14);
+    color: #9E2115;
+    border: 1px solid rgba(178, 40, 28, 0.45);
+  }
+
+  .lantern-name {
+    font-size: var(--name-fs, 24px);
+    font-weight: 700;
+    color: #7D1B10;
+    letter-spacing: 3px;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    text-shadow: 0 1px 6px rgba(255, 250, 235, 0.95);
+    border-bottom: 1.5px solid rgba(178, 40, 28, 0.3);
+    padding-bottom: 3px;
+  }
+
+  .lantern-wish {
+    font-size: var(--wish-fs, 17px);
+    font-weight: 700;
+    line-height: 1.52;
+    color: var(--ink-deep);
+    white-space: pre-line;
+    word-break: break-word;
+    text-shadow: 0 1px 4px rgba(255, 248, 225, 0.92);
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* When zooming out into the sky background: text gently blurs & fades, keeping ink silhouette */
+  .lantern-unit.ascending .lantern-writing {
+    filter: blur(1.35px);
+    opacity: 0.46;
+  }
+  .lantern-unit.ascending .lantern-img {
+    filter: drop-shadow(0 6px 14px rgba(200, 140, 50, 0.25));
+  }
+
+  /* ==================== Discreet Stage Control Bar (Hover bottom-right) ==================== */
+  .control-dock {
+    position: fixed;
+    right: 18px;
+    bottom: 16px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(18, 44, 58, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(240, 198, 101, 0.45);
+    border-radius: 999px;
+    padding: 7px 14px;
+    color: #F8EFE0;
+    font-family: "Noto Sans TC", sans-serif;
+    font-size: 12px;
+    opacity: 0.18;
+    transition: opacity 0.28s ease;
+  }
+  .control-dock:hover,
+  .control-dock.paused {
+    opacity: 1;
+  }
+  .ctrl-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #FFFDF7;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s;
+  }
+  .ctrl-btn:hover { background: rgba(240, 198, 101, 0.32); }
+  .ctrl-status {
+    color: #FFE59E;
+    font-weight: 700;
+    padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <div class="stage-header">
+    <div class="header-text">
+      <div class="header-title">115年考生祈福會・天燈成果牆</div>
+      <div class="header-sub">人有善願，天必從之</div>
+    </div>
+  </div>
+
+  <!-- Zoomed-out background rising lanterns -->
+  <div class="bg-sky-layer" id="bgSkyLayer"></div>
+
+  <!-- Active foreground 1-3 lanterns -->
+  <div class="fg-showcase-layer" id="fgShowcaseLayer"></div>
+</div>
+
+<!-- Discreet Stage Control Bar (fades out until hovered) -->
+<div class="control-dock" id="controlDock">
+  <span class="ctrl-status" id="ctrlStatus">準備放飛…</span>
+  <button class="ctrl-btn" id="btnPause" onclick="togglePause()">⏸ 暫停</button>
+  <button class="ctrl-btn" onclick="nextBatchNow()">⏭ 下一批</button>
+  <button class="ctrl-btn" onclick="playMastersNow()">✨ 點傳師賜福</button>
+  <button class="ctrl-btn" onclick="syncGoogleSheet()">🔄 同步表單</button>
+  <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+</div>
+
+<script>
+// ==================== Assets ====================
+const STD_LANTERNS = [
+  "assets/lantern_1_plum.png",
+  "assets/lantern_2_bamboo.png",
+  "assets/lantern_3_lotus.png",
+  "assets/lantern_4_cloud.png",
+  "assets/lantern_5_mountain.png"
+];
+const HERO_LANTERN = "assets/lantern_6_hero_gold.png";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1CspiEwEUUNrqyRKIY9vzplfvBvR5ZhwH5nJFp5bXuog/export?format=csv&gid=0";
+
+// ==================== Built-in Roster (Synced from Google Sheet) ====================
+let ROSTER = [
+  {
+    "name": "簡點傳師",
+    "wish": "有道在身，心存正念\n明白根本，靜定安慮\n仙佛護持，考中金榜",
+    "isHero": true,
+    "role": "master"
+  },
+  {
+    "name": "賴點傳師",
+    "wish": "祝福所有應考夥伴\n試試如意、事事如愿\n時間在哪裡，成就就在哪裡",
+    "isHero": true,
+    "role": "master"
+  },
+  {
+    "name": "許點傳師",
+    "wish": "人人有道 家家有愛\n人間祥和 天下太平\n人有善愿 天必佑之",
+    "isHero": true,
+    "role": "master"
+  },
+  {
+    "name": "陳泳同",
+    "wish": "考上國立臺北護理健康大學（五專部）",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "蔣存澤",
+    "wish": "我希望明年的轉學考可以考到理想的科系＆學校，並祝我一切順利",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "陳瑾蓉",
+    "wish": "金榜題名\n考上國立屏東科技大學 食品科學系",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "彭湘雅",
+    "wish": "通過會計丙檢＆會計會考",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "郭怡伶",
+    "wish": "希望家人身體健康\n我能求職、考試順利\n身體健康平安",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "李佳蓉",
+    "wish": "轉職一切順利\n證照考試順利通過",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "賴維晨",
+    "wish": "考到證照、之後國考順\n考到一個好大學",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "夏唯愷",
+    "wish": "以後到國外工作\n以後要發大財",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "陳姿諭",
+    "wish": "學業進步 數理九十分以上！！",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "李宜芊",
+    "wish": "1）考上台灣國立藝術大學\n2）學測、術科大考發揮正常\n3）主修達頂標、三小科達前標、國文英文達前標",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "藍悅真",
+    "wish": "英檢通過，考試順遂\n諸「試」順利，朋友多多\n專注在每件事上",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "葉芳安",
+    "wish": "希望我能考上理想的學校",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "許恩豪",
+    "wish": "希望以後我的羽球可以越打越好",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "陳宥羽",
+    "wish": "金榜題名、繁星前10%、段考班前十",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "戴霈柔",
+    "wish": "1）考上台北教育大學\n2）學測發揮超常\n3）國文頂標、英文均標\n4）考試面試順利",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "楊承叡",
+    "wish": "國中考試順利，段考都及格",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "彭郁雯",
+    "wish": "這次統測複習的都記得，猜的都會對，專二圖學和麥克筆都會畫，並有時間檢查，會的都對",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "蔣少軒",
+    "wish": "國立海洋大學環漁系",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "陳佩辰",
+    "wish": "在考試中，狀態良好，頭腦清楚，發現自己的錯誤並改正，發揮全部的實力，得到好成績，去到理想的好學校。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "劉泉佑",
+    "wish": "這學期All PASS",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "夏唯哲",
+    "wish": "考上中央大學附屬高級中學",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "簡珮家",
+    "wish": "通過長照考試\n通過流行快剪快燙髮型就業班考試",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "楊承霖",
+    "wish": "順利考上新北高工\n出門遇貴人\n心想事成",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "楊珺婷",
+    "wish": "國中教育會考成功考上高中",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "林瑛婷",
+    "wish": "國中教育會考成功上岸\n5B4+讀上雙溪高中\n考的全會，猜的全都對",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "王昱晴",
+    "wish": "耕莘健康管理專科學校\n口腔衛生與健康照護",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "王元霞",
+    "wish": "二技統測國英二科均頂標\n考上空服員\n上一個以後會喜歡的科系\n想上哪間上哪間！",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "施欣伶",
+    "wish": "英檢bi prelimary for schools順利通過，取得145分。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "吳浥弘",
+    "wish": "希望能考試順利，完成大小考",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "何秋旻",
+    "wish": "身體健康，事業順利\n每月7萬元，找到合適的二技方便學習，學以致用。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "王璽鈞",
+    "wish": "統測成績400分以上",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "趙惠芳",
+    "wish": "孩子蘇宇瑄、蘇煒勝願意跟隨母親一起在道場學習服務，參加學青班、夏令營、冬令營等活動並學習道場服務。\n母親、父親、祖母、妹妹、弟弟等家人可以求得寶貴大道。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "楊又瑄",
+    "wish": "考上國立台北商業大學\n希望家人都身體健康",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "簡鈺芸",
+    "wish": "可以用完全免試進基中\n會考可以21分以上\n一切順利、猜的都對、天天開心",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "邱義凱",
+    "wish": "成為投資理財顧問\n證券商高級業務員考試順利！",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "洪翎芷",
+    "wish": "能考15分以上",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "蘇宇瑄",
+    "wish": "115年可以順利加入學校讀書會並116年國中會考考上心中理想學校。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "簡鈺庭",
+    "wish": "明年要考116學測，本人將台師大的教育心理與輔導學系視為目標，也希望我學測能有60級，能靠繁星順利上台師大。",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "余榮恩",
+    "wish": "考上江翠國中羽球體育班",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "林秉玄",
+    "wish": "想要這次可以考到450分",
+    "isHero": true,
+    "role": "ok"
+  },
+  {
+    "name": "熊瑋婷",
+    "wish": "1）2026找到「慈語卡」中畫面的房子！\n2）2027有錢有閒有健康完成「朝聖之路」\n3）有解無明的智慧，用最短的時間理解自己",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "余尚恩",
+    "wish": "師大附中 上岸",
+    "isHero": false,
+    "role": "student"
+  },
+  {
+    "name": "陳宗献",
+    "wish": "已錄取文化大學地質學系",
+    "isHero": true,
+    "role": "ok"
+  }
+];
+
+// ==================== Ambient Golden Dust Motes ====================
+(function initMotes() {
+  const layer = document.getElementById("ambientLayer");
+  for (let i = 0; i < 24; i++) {
+    const m = document.createElement("div");
+    m.className = "mote";
+    const size = 3 + Math.random() * 5;
+    m.style.width = size + "px";
+    m.style.height = size + "px";
+    m.style.left = (Math.random() * 100) + "vw";
+    m.style.animationDuration = (14 + Math.random() * 18) + "s";
+    m.style.animationDelay = (-Math.random() * 24) + "s";
+    layer.appendChild(m);
+  }
+})();
+
+// ==================== Queue & Smart Batching (1 to 3 lanterns per wave) ====================
+let queue = [];
+let stdImgIdx = 0;
+let batchCounter = 0;
+let isPaused = false;
+let batchTimer = null;
+let activeLanterns = [];
+let countdownTimer = null;
+let nextBatchAt = 0;
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function refillQueue() {
+  // 將 3 位點傳師分散插入「非最前頭」的中後段位置，且永遠單獨升起、不與一般祈願天燈並列
+  const masters = shuffle(ROSTER.filter(r => r.role === "master"));
+  const others = shuffle(ROSTER.filter(r => r.role !== "master"));
+  const result = others.slice();
+  if (masters.length > 0 && result.length >= 6) {
+    // 確保前 4 筆絕對是考生（不把點傳師排在最前頭），之後均勻隨機分散插入
+    const startOffset = 4;
+    const usableLen = result.length - startOffset;
+    const seg = Math.floor(usableLen / masters.length);
+    masters.forEach((m, i) => {
+      const minPos = startOffset + i * seg;
+      const maxPos = Math.min(result.length, startOffset + (i + 1) * seg);
+      const pos = minPos + Math.floor(Math.random() * Math.max(1, maxPos - minPos));
+      result.splice(pos, 0, m);
+    });
+  } else {
+    result.push(...masters);
+  }
+  queue = result;
+}
+
+function takeOneByPredicate(pred) {
+  const idx = queue.findIndex(pred);
+  if (idx >= 0) return queue.splice(idx, 1)[0];
+  return null;
+}
+
+function pickNextBatch() {
+  if (queue.length === 0) refillQueue();
+
+  // 若佇列最前方是點傳師：一律「單獨升起」，不與一般祈願天燈一起排列！
+  if (queue[0].role === "master") {
+    return [queue.shift()];
+  }
+
+  // 隨機決定本批 1~3 盞（單獨 1 盞升起時，必挑「願望圓滿」的特殊主燈！）
+  const r = Math.random();
+  let desiredCount = r < 0.22 ? 1 : (r < 0.58 ? 2 : 3);
+
+  // 若為單獨 1 盞升起：優先從佇列挑出一盞「願望圓滿」天燈
+  if (desiredCount === 1) {
+    const okSolo = takeOneByPredicate(item => item.role === "ok");
+    if (okSolo) return [okSolo];
+    const allOk = ROSTER.filter(item => item.role === "ok");
+    if (allOk.length > 0) {
+      return [allOk[Math.floor(Math.random() * allOk.length)]];
+    }
+  }
+
+  const batch = [];
+  let totalChars = 0;
+
+  while (batch.length < desiredCount && queue.length > 0) {
+    // 絕不把點傳師抓進多人批次（留著讓下一批單獨升起！）
+    if (queue[0].role === "master") break;
+
+    const nextItem = queue[0];
+    // 避免同批字數過多導致擁擠
+    if (batch.length >= 1 && (totalChars + nextItem.wish.length > 130)) break;
+    if (batch.length >= 2 && nextItem.wish.length > 56) break;
+
+    batch.push(queue.shift());
+    totalChars += nextItem.wish.length;
+  }
+
+  // 若組到最後只剩 1 盞但不是願望圓滿（也不是點傳師），盡量補 1 盞非點傳師天燈
+  if (batch.length === 1 && batch[0].role === "student") {
+    const companion = takeOneByPredicate(item => item.role !== "master");
+    if (companion) batch.push(companion);
+  }
+
+  // 若為 3 盞且有願望圓滿主燈，自動排在中間位置最氣派
+  if (batch.length === 3) {
+    const heroIdx = batch.findIndex(x => x.role === "ok");
+    if (heroIdx === 0 || heroIdx === 2) {
+      [batch[1], batch[heroIdx]] = [batch[heroIdx], batch[1]];
+    }
+  }
+
+  return batch;
+}
+
+// Compute dynamic lantern visual size & typography so every wish fits comfortably
+// 且「願望圓滿」的燈一定是該批展示中的最大盞！
+function computeLanternMetrics(item, batch, vw, vh) {
+  const batchSize = batch.length;
+  const len = item.wish.length;
+  const lines = item.wish.split("\n").length;
+  const isHero = item.isHero;
+  const isOk = item.role === "ok";
+  const batchHasOk = batch.some(x => x.role === "ok");
+
+  // Base size factor by text volume (有大有小，容納所有文字)
+  let sizeFactor;
+  if (len <= 16 && lines <= 2) sizeFactor = 0.84;
+  else if (len <= 34 && lines <= 3) sizeFactor = 0.96;
+  else if (len <= 56 && lines <= 4) sizeFactor = 1.08;
+  else sizeFactor = 1.18;
+
+  // 若本批有「願望圓滿」主燈：確保願望圓滿燈明顯是全場最大盞，其餘一般燈略為收斂襯托
+  if (isOk) {
+    sizeFactor = Math.max(sizeFactor, 1.18);
+  } else if (batchHasOk && !isHero) {
+    sizeFactor = Math.min(sizeFactor, 0.94);
+  }
+
+  // Slightly larger when 1-2 lanterns on screen
+  const countBoost = batchSize === 1 ? 1.24 : (batchSize === 2 ? 1.05 : 0.92);
+
+  let widthPx, heightPx;
+  if (isHero) {
+    // Hero PNG is 637x670; lantern body occupies ~39% of PNG width
+    const baseHeroW = Math.min(vw * 0.46, vh * 0.84);
+    const maxHeroW = batchSize === 1 ? vw * 0.62 : vw * 0.56;
+    const minHeroW = isOk ? 490 : 440;
+    widthPx = Math.round(Math.min(maxHeroW, Math.max(minHeroW, baseHeroW * sizeFactor * countBoost)));
+    heightPx = Math.round(widthPx * (670 / 637));
+  } else {
+    // Standard lantern PNG is ~160x180 (ratio 0.88); body occupies ~70% of PNG width
+    const baseStdW = Math.min(vw * 0.24, vh * 0.44);
+    const maxStdW = batchHasOk ? Math.min(vw * 0.25, 310) : vw * 0.33;
+    widthPx = Math.round(Math.min(maxStdW, Math.max(245, baseStdW * sizeFactor * countBoost)));
+    heightPx = Math.round(widthPx * 1.13);
+  }
+
+  // Font sizing tuned for readability inside the lantern body
+  const bodyW = isHero ? widthPx * 0.36 : widthPx * 0.64;
+  let wishFs;
+  if (len <= 14) wishFs = Math.min(26, bodyW * 0.125);
+  else if (len <= 28) wishFs = Math.min(22, bodyW * 0.102);
+  else if (len <= 48) wishFs = Math.min(18.5, bodyW * 0.084);
+  else if (len <= 72) wishFs = Math.min(15.5, bodyW * 0.072);
+  else wishFs = Math.min(13.8, bodyW * 0.064);
+
+  const nameFs = Math.max(17, Math.min(28, wishFs * 1.28));
+  const badgeFs = Math.max(10, Math.min(13, wishFs * 0.62));
+
+  return { widthPx, heightPx, wishFs, nameFs, badgeFs };
+}
+
+// Compute staggered showcase slots (左 / 中 / 右 + 自然高低錯落，不重疊)
+function getShowcaseSlots(batchSize, vw, vh) {
+  if (batchSize === 1) {
+    const jitterX = (Math.random() - 0.5) * vw * 0.10;
+    return [{ cx: vw * 0.50 + jitterX, cy: vh * 0.46 }];
+  }
+  if (batchSize === 2) {
+    const flip = Math.random() < 0.5 ? 1 : -1;
+    return [
+      { cx: vw * 0.31, cy: vh * (0.45 + flip * 0.05) },
+      { cx: vw * 0.69, cy: vh * (0.45 - flip * 0.05) }
+    ];
+  }
+  // 3 lanterns: left, center, right with organic vertical stagger
+  const patterns = [
+    [0.49, 0.41, 0.51],
+    [0.42, 0.52, 0.43],
+    [0.50, 0.43, 0.47]
+  ];
+  const p = patterns[Math.floor(Math.random() * patterns.length)];
+  return [
+    { cx: vw * 0.20, cy: vh * p[0] },
+    { cx: vw * 0.50, cy: vh * p[1] },
+    { cx: vw * 0.80, cy: vh * p[2] }
+  ];
+}
+
+// Compute dynamic reading dwell duration (14s – 21s based on count + text length)
+function computeDwellMs(batch) {
+  const totalChars = batch.reduce((s, x) => s + x.wish.length, 0);
+  const baseSec = 11.5 + batch.length * 1.8 + Math.min(7.5, totalChars / 18);
+  const clamped = Math.max(14, Math.min(21, baseSec));
+  return Math.round(clamped * 1000);
+}
+
+// ==================== Create & Animate Lanterns ====================
+function spawnLanternElement(item, slot, metrics, idx) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const el = document.createElement("div");
+  el.className = "lantern-unit " + (item.isHero ? "is-hero" : "is-std");
+  el.style.width = metrics.widthPx + "px";
+  el.style.height = metrics.heightPx + "px";
+  el.style.setProperty("--sway-dur", (4.6 + Math.random() * 2.4).toFixed(2) + "s");
+  el.style.setProperty("--name-fs", metrics.nameFs.toFixed(1) + "px");
+  el.style.setProperty("--wish-fs", metrics.wishFs.toFixed(1) + "px");
+  el.style.setProperty("--badge-fs", metrics.badgeFs.toFixed(1) + "px");
+
+  // Visual center offset: hero lantern body is slightly right/up of its PNG center
+  const bodyOffsetX = item.isHero ? metrics.widthPx * 0.64 : metrics.widthPx * 0.5;
+  const bodyOffsetY = item.isHero ? metrics.heightPx * 0.36 : metrics.heightPx * 0.5;
+
+  const targetX = slot.cx - bodyOffsetX;
+  const targetY = slot.cy - bodyOffsetY;
+
+  // Entry position: rise from bottom with slight left/right horizontal drift
+  const entryDriftX = (idx === 0 ? -55 : (idx === 2 ? 55 : (Math.random() - 0.5) * 70));
+  const startX = targetX + entryDriftX;
+  const startY = vh + 40;
+
+  // Initial state (off bottom)
+  el.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(0.78)`;
+  el.style.opacity = "0";
+
+  const imgSrc = item.isHero ? HERO_LANTERN : STD_LANTERNS[(stdImgIdx++) % STD_LANTERNS.length];
+  const badgeHtml = item.role === "master"
+    ? `<span class="lantern-badge master">✦ 點傳師賜福 ✦</span>`
+    : (item.role === "ok" ? `<span class="lantern-badge ok">✦ 願望圓滿 ✦</span>` : "");
+
+  el.innerHTML = `
+    <div class="lantern-sway">
+      <img class="lantern-img" src="${imgSrc}" alt="祈福天燈" />
+      <div class="lantern-writing">
+        ${badgeHtml}
+        <div class="lantern-name">${escapeHtml(item.name)}</div>
+        <div class="lantern-wish">${escapeHtml(item.wish)}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("fgShowcaseLayer").appendChild(el);
+
+  // 真實 DOM 高度自動微調：確保無論願望多長、換行幾次，絕不切到任何一個字！
+  fitTextInsideLantern(el, metrics);
+
+  // Staggered smooth rise into showcase zone
+  const enterDelay = idx * 380;
+  setTimeout(() => {
+    el.style.transition = "transform 2.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.6s ease";
+    el.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(1)`;
+    el.style.opacity = "1";
+  }, 60 + enterDelay);
+
+  return { el, targetX, targetY, metrics, item };
+}
+
+function releaseBatchToSky(batchObjs) {
+  const bgLayer = document.getElementById("bgSkyLayer");
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  batchObjs.forEach((obj, i) => {
+    const el = obj.el;
+    // Move to background sky layer so the incoming foreground batch floats in front!
+    bgLayer.appendChild(el);
+    el.classList.add("ascending");
+
+    // Zoom out smoothly into the distant sky while drifting upward!
+    const zoomScale = (0.24 + Math.random() * 0.12).toFixed(2);
+    const driftX = obj.targetX + (Math.random() - 0.5) * vw * 0.24;
+    const skyExitY = -obj.metrics.heightPx * 0.9 - vh * (0.15 + Math.random() * 0.22);
+    const riseDur = (18 + Math.random() * 7).toFixed(1);
+
+    // Force reflow before applying ascending transition
+    void el.offsetWidth;
+    el.style.transition = `transform ${riseDur}s cubic-bezier(0.25, 0.1, 0.35, 1), opacity ${riseDur}s ease-in`;
+    el.style.transform = `translate3d(${driftX}px, ${skyExitY}px, 0) scale(${zoomScale})`;
+    el.style.opacity = "0.22";
+
+    setTimeout(() => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, (parseFloat(riseDur) + 0.5) * 1000);
+  });
+}
+
+function fitTextInsideLantern(el, metrics) {
+  const box = el.querySelector(".lantern-writing");
+  const wishEl = el.querySelector(".lantern-wish");
+  const nameEl = el.querySelector(".lantern-name");
+  const badgeEl = el.querySelector(".lantern-badge");
+  if (!box || !wishEl) return;
+
+  let wishFs = metrics.wishFs;
+  let nameFs = metrics.nameFs;
+  let badgeFs = metrics.badgeFs;
+  let lineHeight = 1.48;
+
+  // 逐階微調字級與行高，直到完整容納於天燈發光區域內不溢出
+  for (let guard = 0; guard < 28; guard++) {
+    if (box.scrollHeight <= box.clientHeight + 1 && wishEl.scrollWidth <= box.clientWidth) {
+      break;
+    }
+    wishFs = Math.max(10.5, wishFs - 0.8);
+    nameFs = Math.max(14, Math.min(nameFs, wishFs * 1.24));
+    badgeFs = Math.max(9.5, Math.min(badgeFs, wishFs * 0.68));
+    lineHeight = Math.max(1.24, lineHeight - 0.02);
+
+    el.style.setProperty("--wish-fs", wishFs.toFixed(1) + "px");
+    el.style.setProperty("--name-fs", nameFs.toFixed(1) + "px");
+    el.style.setProperty("--badge-fs", badgeFs.toFixed(1) + "px");
+    wishEl.style.lineHeight = lineHeight.toFixed(2);
+    if (nameEl) nameEl.style.marginBottom = (wishFs < 14 ? "3px" : "5px");
+    if (badgeEl) badgeEl.style.marginBottom = (wishFs < 14 ? "2px" : "4px");
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// ==================== Main Carousel Loop ====================
+function runNextBatch() {
+  clearTimeout(batchTimer);
+  clearInterval(countdownTimer);
+
+  // Release previous foreground batch to zoom out into sky
+  if (activeLanterns.length > 0) {
+    releaseBatchToSky(activeLanterns);
+    activeLanterns = [];
+  }
+
+  const batch = pickNextBatch();
+  batchCounter++;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const slots = getShowcaseSlots(batch.length, vw, vh);
+
+  // Spawn slightly after previous batch begins zooming out (seamless handoff!)
+  batch.forEach((item, idx) => {
+    const metrics = computeLanternMetrics(item, batch, vw, vh);
+    const obj = spawnLanternElement(item, slots[idx], metrics, idx);
+    activeLanterns.push(obj);
+  });
+
+  const dwellMs = computeDwellMs(batch);
+  nextBatchAt = Date.now() + dwellMs;
+  updateStatusLabel(batch.length, Math.ceil(dwellMs / 1000));
+
+  countdownTimer = setInterval(() => {
+    if (isPaused) return;
+    const rem = Math.max(0, Math.ceil((nextBatchAt - Date.now()) / 1000));
+    updateStatusLabel(batch.length, rem);
+  }, 500);
+
+  batchTimer = setTimeout(() => {
+    if (!isPaused) runNextBatch();
+  }, dwellMs);
+}
+
+function updateStatusLabel(count, secLeft) {
+  const el = document.getElementById("ctrlStatus");
+  el.textContent = isPaused
+    ? `已暫停｜第 ${batchCounter} 批（${count} 盞）`
+    : `第 ${batchCounter} 批（${count} 盞）｜${secLeft}s 後升空`;
+}
+
+// ==================== Controls ====================
+function togglePause() {
+  isPaused = !isPaused;
+  const btn = document.getElementById("btnPause");
+  const dock = document.getElementById("controlDock");
+  if (isPaused) {
+    clearTimeout(batchTimer);
+    btn.textContent = "▶ 繼續";
+    dock.classList.add("paused");
+    updateStatusLabel(activeLanterns.length, 0);
+  } else {
+    btn.textContent = "⏸ 暫停";
+    dock.classList.remove("paused");
+    const rem = Math.max(3000, nextBatchAt - Date.now());
+    batchTimer = setTimeout(runNextBatch, rem);
+  }
+}
+
+function nextBatchNow() {
+  if (isPaused) togglePause();
+  runNextBatch();
+}
+
+function playMastersNow() {
+  // 隨機插播一盞點傳師賜福天燈到佇列最前面
+  const masters = ROSTER.filter(r => r.role === "master");
+  if (masters.length > 0) {
+    const pick = masters[Math.floor(Math.random() * masters.length)];
+    queue.unshift(pick);
+  }
+  if (isPaused) togglePause();
+  runNextBatch();
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+// Live Google Sheet CSV Sync (optional refresh button)
+function parseCsv(text) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { val += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { val += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(val); val = ""; }
+      else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+        if (ch === "\r") i++;
+        row.push(val); rows.push(row); row = []; val = "";
+      } else { val += ch; }
+    }
+  }
+  if (val.length || row.length) { row.push(val); rows.push(row); }
+  return rows;
+}
+
+async function syncGoogleSheet() {
+  const status = document.getElementById("ctrlStatus");
+  status.textContent = "🔄 同步表單中…";
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const csv = await res.text();
+    const table = parseCsv(csv);
+    const parsed = [];
+    for (let i = 1; i <= 3 && i < table.length; i++) {
+      const name = (table[i][0] || "").trim();
+      const wish = (table[i][1] || "").trim();
+      if (name && wish) parsed.push({ name, wish, isHero: true, role: "master" });
+    }
+    for (let i = 5; i < table.length; i++) {
+      const r = table[i];
+      if (!r || r.length < 6) continue;
+      const name = (r[1] || "").trim();
+      let wish = (r[2] || "").trim();
+      const doneText = (r[4] || "").trim();
+      const vowOk = (r[5] || "").trim();
+      if (!name) continue;
+      if (!wish && doneText) wish = doneText;
+      if (!wish) continue;
+      const isOk = vowOk.includes("ＯＫ") || vowOk.toUpperCase().includes("OK");
+      parsed.push({ name, wish, isHero: isOk, role: isOk ? "ok" : "student" });
+    }
+    if (parsed.length > 0) {
+      ROSTER = parsed;
+      refillQueue();
+      status.textContent = `✅ 已同步 ${parsed.length} 筆祈福！`;
+      setTimeout(runNextBatch, 700);
+    }
+  } catch (e) {
+    status.textContent = "⚠️ 使用內建名冊（離線可用）";
+  }
+}
+
+// Keyboard shortcuts: Space = Pause, ArrowRight = Next, F = Fullscreen
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); togglePause(); }
+  else if (e.code === "ArrowRight") { nextBatchNow(); }
+  else if (e.key === "f" || e.key === "F") { toggleFullscreen(); }
+});
+
+// Start randomized queue with 3 點傳師天燈 evenly dispersed one-by-one
+refillQueue();
+runNextBatch();
+</script>
+</body>
+</html>
