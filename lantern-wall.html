@@ -28,11 +28,12 @@
     font-family: "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif;
   }
 
-  /* 16:9 Stage Container (fills screen cleanly while keeping 16:9 framing) */
+  /* 16:9 Stage Container (fills screen cleanly on desktop & mobile portrait) */
   .stage {
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: url("assets/bg_16x9_no_lanterns.png") center center / cover no-repeat;
   }
@@ -301,6 +302,50 @@
     padding: 0 6px;
     font-variant-numeric: tabular-nums;
   }
+
+  /* ==================== Mobile RWD Styles ==================== */
+  @media (max-width: 760px) {
+    .stage-header {
+      top: 12px;
+      left: 14px;
+      right: 14px;
+    }
+    .header-title {
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+    .header-sub {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    .control-dock {
+      left: 50%;
+      right: auto;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: calc(100vw - 20px);
+      max-width: 420px;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      opacity: 0.78;
+    }
+    .ctrl-status {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      padding: 0 0 2px;
+    }
+    .ctrl-btn {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+    .btn-fs-desktop {
+      display: none;
+    }
+  }
 </style>
 </head>
 <body>
@@ -329,7 +374,7 @@
   <button class="ctrl-btn" onclick="nextBatchNow()">⏭ 下一批</button>
   <button class="ctrl-btn" onclick="playMastersNow()">✨ 點傳師賜福</button>
   <button class="ctrl-btn" onclick="syncGoogleSheet()">🔄 同步表單</button>
-  <button class="ctrl-btn" onclick="toggleFullscreen()">⛶ 全螢幕</button>
+  <button class="ctrl-btn btn-fs-desktop" onclick="toggleFullscreen()">⛶ 全螢幕</button>
 </div>
 
 <script>
@@ -687,17 +732,27 @@ function takeOneByPredicate(pred) {
   return null;
 }
 
+function isMobilePortrait(vw = window.innerWidth, vh = window.innerHeight) {
+  return vw < 760 || vh > vw * 1.15;
+}
+
 function pickNextBatch() {
   if (queue.length === 0) refillQueue();
+  const mobile = isMobilePortrait();
 
   // 若佇列最前方是點傳師：一律「單獨升起」，不與一般祈願天燈一起排列！
   if (queue[0].role === "master") {
     return [queue.shift()];
   }
 
-  // 隨機決定本批 1~3 盞（單獨 1 盞升起時，必挑「願望圓滿」的特殊主燈！）
+  // 隨機決定本批數量：桌面版 1~3 盞；手機直式 1~2 盞（避免 3 盞並排過窄破圖）
   const r = Math.random();
-  let desiredCount = r < 0.22 ? 1 : (r < 0.58 ? 2 : 3);
+  let desiredCount;
+  if (mobile) {
+    desiredCount = r < 0.34 ? 1 : 2;
+  } else {
+    desiredCount = r < 0.22 ? 1 : (r < 0.58 ? 2 : 3);
+  }
 
   // 若為單獨 1 盞升起：優先從佇列挑出一盞「願望圓滿」天燈
   if (desiredCount === 1) {
@@ -718,7 +773,8 @@ function pickNextBatch() {
 
     const nextItem = queue[0];
     // 避免同批字數過多導致擁擠
-    if (batch.length >= 1 && (totalChars + nextItem.wish.length > 130)) break;
+    const maxBatchChars = mobile ? 95 : 130;
+    if (batch.length >= 1 && (totalChars + nextItem.wish.length > maxBatchChars)) break;
     if (batch.length >= 2 && nextItem.wish.length > 56) break;
 
     batch.push(queue.shift());
@@ -743,8 +799,9 @@ function pickNextBatch() {
 }
 
 // Compute dynamic lantern visual size & typography so every wish fits comfortably
-// 且「願望圓滿」的燈一定是該批展示中的最大盞！
+// 且「願望圓滿」的燈一定是該批展示中的最大盞！同時完整支援桌面 16:9 與手機直式 RWD
 function computeLanternMetrics(item, batch, vw, vh) {
+  const mobile = isMobilePortrait(vw, vh);
   const batchSize = batch.length;
   const len = item.wish.length;
   const lines = item.wish.split("\n").length;
@@ -754,54 +811,82 @@ function computeLanternMetrics(item, batch, vw, vh) {
 
   // Base size factor by text volume (有大有小，容納所有文字)
   let sizeFactor;
-  if (len <= 16 && lines <= 2) sizeFactor = 0.84;
+  if (len <= 16 && lines <= 2) sizeFactor = 0.86;
   else if (len <= 34 && lines <= 3) sizeFactor = 0.96;
-  else if (len <= 56 && lines <= 4) sizeFactor = 1.08;
-  else sizeFactor = 1.18;
+  else if (len <= 56 && lines <= 4) sizeFactor = 1.07;
+  else sizeFactor = 1.16;
 
   // 若本批有「願望圓滿」主燈：確保願望圓滿燈明顯是全場最大盞，其餘一般燈略為收斂襯托
   if (isOk) {
-    sizeFactor = Math.max(sizeFactor, 1.18);
+    sizeFactor = Math.max(sizeFactor, 1.16);
   } else if (batchHasOk && !isHero) {
-    sizeFactor = Math.min(sizeFactor, 0.94);
+    sizeFactor = Math.min(sizeFactor, 0.92);
   }
 
-  // Slightly larger when 1-2 lanterns on screen
-  const countBoost = batchSize === 1 ? 1.24 : (batchSize === 2 ? 1.05 : 0.92);
-
   let widthPx, heightPx;
-  if (isHero) {
-    // Hero PNG is 637x670; lantern body occupies ~39% of PNG width
-    const baseHeroW = Math.min(vw * 0.46, vh * 0.84);
-    const maxHeroW = batchSize === 1 ? vw * 0.62 : vw * 0.56;
-    const minHeroW = isOk ? 490 : 440;
-    widthPx = Math.round(Math.min(maxHeroW, Math.max(minHeroW, baseHeroW * sizeFactor * countBoost)));
-    heightPx = Math.round(widthPx * (670 / 637));
+  if (mobile) {
+    // ===== 手機直式 RWD 尺寸計算（絕不超寬破圖）=====
+    if (isHero) {
+      // 金色主燈 PNG 本體約佔寬度 43%，給足寬度讓燈體清楚但燈體絕對不超出螢幕
+      const baseW = batchSize === 1 ? Math.min(vw * 1.24, vh * 0.62) : Math.min(vw * 1.02, vh * 0.45);
+      const maxW = batchSize === 1 ? Math.min(vw * 1.38, vh * 0.68) : Math.min(vw * 1.12, vh * 0.49);
+      const minW = Math.min(vw * 0.88, 340);
+      widthPx = Math.round(Math.min(maxW, Math.max(minW, baseW * sizeFactor)));
+      heightPx = Math.round(widthPx * (670 / 637));
+    } else {
+      // 一般天燈 PNG 本體佔寬度 72%
+      const baseW = batchSize === 1 ? Math.min(vw * 0.72, vh * 0.38) : Math.min(vw * 0.56, vh * 0.28);
+      const maxW = batchHasOk ? Math.min(vw * 0.54, vh * 0.27) : Math.min(vw * 0.68, vh * 0.33);
+      const minW = Math.min(vw * 0.46, 185);
+      widthPx = Math.round(Math.min(maxW, Math.max(minW, baseW * sizeFactor)));
+      heightPx = Math.round(widthPx * 1.13);
+    }
   } else {
-    // Standard lantern PNG is ~160x180 (ratio 0.88); body occupies ~70% of PNG width
-    const baseStdW = Math.min(vw * 0.24, vh * 0.44);
-    const maxStdW = batchHasOk ? Math.min(vw * 0.25, 310) : vw * 0.33;
-    widthPx = Math.round(Math.min(maxStdW, Math.max(245, baseStdW * sizeFactor * countBoost)));
-    heightPx = Math.round(widthPx * 1.13);
+    // ===== 桌面 / 16:9 投影尺寸計算 =====
+    const countBoost = batchSize === 1 ? 1.24 : (batchSize === 2 ? 1.05 : 0.92);
+    if (isHero) {
+      const baseHeroW = Math.min(vw * 0.46, vh * 0.84);
+      const maxHeroW = batchSize === 1 ? vw * 0.62 : vw * 0.56;
+      const minHeroW = isOk ? 490 : 440;
+      widthPx = Math.round(Math.min(maxHeroW, Math.max(minHeroW, baseHeroW * sizeFactor * countBoost)));
+      heightPx = Math.round(widthPx * (670 / 637));
+    } else {
+      const baseStdW = Math.min(vw * 0.24, vh * 0.44);
+      const maxStdW = batchHasOk ? Math.min(vw * 0.25, 310) : vw * 0.33;
+      widthPx = Math.round(Math.min(maxStdW, Math.max(245, baseStdW * sizeFactor * countBoost)));
+      heightPx = Math.round(widthPx * 1.13);
+    }
   }
 
   // Font sizing tuned for readability inside the lantern body
-  const bodyW = isHero ? widthPx * 0.36 : widthPx * 0.64;
+  const bodyW = isHero ? widthPx * 0.41 : widthPx * 0.68;
   let wishFs;
-  if (len <= 14) wishFs = Math.min(26, bodyW * 0.125);
-  else if (len <= 28) wishFs = Math.min(22, bodyW * 0.102);
-  else if (len <= 48) wishFs = Math.min(18.5, bodyW * 0.084);
-  else if (len <= 72) wishFs = Math.min(15.5, bodyW * 0.072);
-  else wishFs = Math.min(13.8, bodyW * 0.064);
+  if (len <= 14) wishFs = Math.min(26, bodyW * 0.122);
+  else if (len <= 28) wishFs = Math.min(21, bodyW * 0.098);
+  else if (len <= 48) wishFs = Math.min(18, bodyW * 0.082);
+  else if (len <= 72) wishFs = Math.min(15, bodyW * 0.070);
+  else wishFs = Math.min(13.5, bodyW * 0.062);
 
-  const nameFs = Math.max(17, Math.min(28, wishFs * 1.28));
-  const badgeFs = Math.max(10, Math.min(13, wishFs * 0.62));
+  const nameFs = Math.max(14, Math.min(28, wishFs * 1.26));
+  const badgeFs = Math.max(9.5, Math.min(13, wishFs * 0.62));
 
   return { widthPx, heightPx, wishFs, nameFs, badgeFs };
 }
 
-// Compute staggered showcase slots (左 / 中 / 右 + 自然高低錯落，不重疊)
+// Compute staggered showcase slots (桌面：左中右錯落；手機直式：上下斜向錯落不重疊)
 function getShowcaseSlots(batchSize, vw, vh) {
+  if (isMobilePortrait(vw, vh)) {
+    if (batchSize === 1) {
+      return [{ cx: vw * 0.50, cy: vh * 0.46 }];
+    }
+    // 手機 2 盞：上下錯開並微左右交錯，完全不擋彼此也不破出畫面
+    const flip = Math.random() < 0.5 ? 1 : -1;
+    return [
+      { cx: vw * (0.50 - flip * 0.08), cy: vh * 0.31 },
+      { cx: vw * (0.50 + flip * 0.08), cy: vh * 0.66 }
+    ];
+  }
+
   if (batchSize === 1) {
     const jitterX = (Math.random() - 0.5) * vw * 0.10;
     return [{ cx: vw * 0.50 + jitterX, cy: vh * 0.46 }];
@@ -853,11 +938,27 @@ function spawnLanternElement(item, slot, metrics, idx) {
   const bodyOffsetX = item.isHero ? metrics.widthPx * 0.64 : metrics.widthPx * 0.5;
   const bodyOffsetY = item.isHero ? metrics.heightPx * 0.36 : metrics.heightPx * 0.5;
 
-  const targetX = slot.cx - bodyOffsetX;
-  const targetY = slot.cy - bodyOffsetY;
+  let targetX = slot.cx - bodyOffsetX;
+  let targetY = slot.cy - bodyOffsetY;
+
+  // 嚴格邊界保護：確保「天燈本體與文字區」在任何手機或電腦螢幕上都 100% 落在可視範圍內不裁切！
+  const safePadX = 12;
+  const safeTop = isMobilePortrait(vw, vh) ? 62 : 24;
+  const safeBottom = isMobilePortrait(vw, vh) ? 92 : 36;
+  const bodyLeftRel = item.isHero ? metrics.widthPx * 0.40 : metrics.widthPx * 0.08;
+  const bodyRightRel = item.isHero ? metrics.widthPx * 0.88 : metrics.widthPx * 0.92;
+  const bodyTopRel = item.isHero ? metrics.heightPx * 0.13 : metrics.heightPx * 0.06;
+  const bodyBottomRel = item.isHero ? metrics.heightPx * 0.60 : metrics.heightPx * 0.92;
+
+  if (targetX + bodyLeftRel < safePadX) targetX = safePadX - bodyLeftRel;
+  if (targetX + bodyRightRel > vw - safePadX) targetX = (vw - safePadX) - bodyRightRel;
+  if (targetY + bodyTopRel < safeTop) targetY = safeTop - bodyTopRel;
+  if (targetY + bodyBottomRel > vh - safeBottom) targetY = (vh - safeBottom) - bodyBottomRel;
 
   // Entry position: rise from bottom with slight left/right horizontal drift
-  const entryDriftX = (idx === 0 ? -55 : (idx === 2 ? 55 : (Math.random() - 0.5) * 70));
+  const entryDriftX = isMobilePortrait(vw, vh)
+    ? (idx === 0 ? -18 : 18)
+    : (idx === 0 ? -55 : (idx === 2 ? 55 : (Math.random() - 0.5) * 70));
   const startX = targetX + entryDriftX;
   const startY = vh + 40;
 
@@ -938,24 +1039,74 @@ function fitTextInsideLantern(el, metrics) {
   let badgeFs = metrics.badgeFs;
   let lineHeight = 1.48;
 
-  // 逐階微調字級與行高，直到完整容納於天燈發光區域內不溢出
-  for (let guard = 0; guard < 28; guard++) {
+  // 逐階微調字級與行高，直到完整容納於天燈發光區域內不溢出（手機超長願望也不截斷）
+  for (let guard = 0; guard < 36; guard++) {
     if (box.scrollHeight <= box.clientHeight + 1 && wishEl.scrollWidth <= box.clientWidth) {
       break;
     }
-    wishFs = Math.max(10.5, wishFs - 0.8);
-    nameFs = Math.max(14, Math.min(nameFs, wishFs * 1.24));
-    badgeFs = Math.max(9.5, Math.min(badgeFs, wishFs * 0.68));
-    lineHeight = Math.max(1.24, lineHeight - 0.02);
+    wishFs = Math.max(9.2, wishFs - 0.7);
+    nameFs = Math.max(12.5, Math.min(nameFs, wishFs * 1.24));
+    badgeFs = Math.max(8.5, Math.min(badgeFs, wishFs * 0.68));
+    lineHeight = Math.max(1.22, lineHeight - 0.02);
 
     el.style.setProperty("--wish-fs", wishFs.toFixed(1) + "px");
     el.style.setProperty("--name-fs", nameFs.toFixed(1) + "px");
     el.style.setProperty("--badge-fs", badgeFs.toFixed(1) + "px");
     wishEl.style.lineHeight = lineHeight.toFixed(2);
-    if (nameEl) nameEl.style.marginBottom = (wishFs < 14 ? "3px" : "5px");
-    if (badgeEl) badgeEl.style.marginBottom = (wishFs < 14 ? "2px" : "4px");
+    if (nameEl) nameEl.style.marginBottom = (wishFs < 13 ? "2px" : "5px");
+    if (badgeEl) badgeEl.style.marginBottom = (wishFs < 13 ? "2px" : "4px");
   }
 }
+
+// 當書法字體載入完成後再複檢一次目前畫面上的天燈，確保字體切換後依然零截斷
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    activeLanterns.forEach(obj => fitTextInsideLantern(obj.el, obj.metrics));
+  });
+}
+
+// 螢幕旋轉或視窗縮放時平滑重新排版目前批次
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (activeLanterns.length > 0 && !isPaused) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const batchItems = activeLanterns.map(o => o.item);
+      const slots = getShowcaseSlots(batchItems.length, vw, vh);
+      activeLanterns.forEach((obj, idx) => {
+        const m = computeLanternMetrics(obj.item, batchItems, vw, vh);
+        obj.metrics = m;
+        obj.el.style.width = m.widthPx + "px";
+        obj.el.style.height = m.heightPx + "px";
+        obj.el.style.setProperty("--name-fs", m.nameFs.toFixed(1) + "px");
+        obj.el.style.setProperty("--wish-fs", m.wishFs.toFixed(1) + "px");
+        obj.el.style.setProperty("--badge-fs", m.badgeFs.toFixed(1) + "px");
+        const bOffX = obj.item.isHero ? m.widthPx * 0.64 : m.widthPx * 0.5;
+        const bOffY = obj.item.isHero ? m.heightPx * 0.36 : m.heightPx * 0.5;
+        let tx = slots[idx].cx - bOffX;
+        let ty = slots[idx].cy - bOffY;
+        const safePadX = 12;
+        const safeTop = isMobilePortrait(vw, vh) ? 62 : 24;
+        const safeBottom = isMobilePortrait(vw, vh) ? 92 : 36;
+        const bL = obj.item.isHero ? m.widthPx * 0.40 : m.widthPx * 0.08;
+        const bR = obj.item.isHero ? m.widthPx * 0.88 : m.widthPx * 0.92;
+        const bT = obj.item.isHero ? m.heightPx * 0.13 : m.heightPx * 0.06;
+        const bB = obj.item.isHero ? m.heightPx * 0.60 : m.heightPx * 0.92;
+        if (tx + bL < safePadX) tx = safePadX - bL;
+        if (tx + bR > vw - safePadX) tx = (vw - safePadX) - bR;
+        if (ty + bT < safeTop) ty = safeTop - bT;
+        if (ty + bB > vh - safeBottom) ty = (vh - safeBottom) - bB;
+        obj.targetX = tx;
+        obj.targetY = ty;
+        obj.el.style.transition = "transform 0.5s ease";
+        obj.el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1)`;
+        fitTextInsideLantern(obj.el, m);
+      });
+    }
+  }, 260);
+});
 
 function escapeHtml(str) {
   return String(str)
