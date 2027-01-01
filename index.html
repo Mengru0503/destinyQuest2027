@@ -46,7 +46,7 @@
       linear-gradient(180deg, #FCF8EE 0%, #F6ECDA 100%);
     position: relative;
     overflow-x: hidden;
-    padding-bottom: 92px;
+    padding-bottom: 36px;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
   }
 
@@ -818,6 +818,120 @@
     box-shadow: 0 0 0 14px rgba(106, 169, 196, 0.18);
   }
 
+  /* ==================== Free-Order Quest Hub Map ==================== */
+  .hub-notice {
+    background: linear-gradient(135deg, #FFF5DC, #FDE8BC);
+    border: 1.5px solid var(--gold);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .hub-notice-icon {
+    font-size: 20px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .hub-notice-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6B4405;
+    font-weight: 700;
+  }
+  .quest-map-list {
+    display: grid;
+    gap: 11px;
+    margin-bottom: 16px;
+  }
+  .quest-map-card {
+    background: #FFFDF8;
+    border: 1.8px solid rgba(35, 107, 142, 0.32);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 4px 12px rgba(21, 74, 100, 0.08);
+    width: 100%;
+    font-family: inherit;
+  }
+  .quest-map-card:active { transform: scale(0.98); }
+  .quest-map-card.done {
+    background: linear-gradient(135deg, #F3FBF7, #E6F6EE);
+    border-color: #3D9970;
+  }
+  .qm-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #EAF4F8, #D5E8F0);
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    flex-shrink: 0;
+  }
+  .quest-map-card.done .qm-icon {
+    background: linear-gradient(135deg, #D5F3E3, #B4E8CD);
+  }
+  .qm-body { flex: 1; min-width: 0; }
+  .qm-title {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--teal-dark);
+    margin: 0 0 2px;
+  }
+  .qm-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 5px;
+  }
+  .qm-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .qm-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(200, 150, 62, 0.16);
+    color: #82560A;
+  }
+  .qm-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--teal-dark);
+    color: #FFF;
+  }
+  .quest-map-card.done .qm-status {
+    background: #2E855E;
+  }
+  .back-map-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(21, 74, 100, 0.08);
+    color: var(--teal-dark);
+    border: 1px solid rgba(21, 74, 100, 0.22);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 10px;
+  }
+  .back-map-btn:active { transform: scale(0.96); }
+
   /* ==================== Opening 20s Cutscene ==================== */
   .intro-overlay {
     position: fixed;
@@ -1227,18 +1341,6 @@
 
   <!-- Dynamic Content -->
   <main class="main" id="stageContainer"></main>
-
-  <!-- Meeting Demo Quick Bar -->
-  <nav class="demo-bar" aria-label="開會展示捷徑">
-    <div class="demo-bar-head">
-      <span>🎯 開會 Demo 導覽列（可自由跳關預覽）</span>
-      <span>
-        <span style="cursor:pointer; color:#9AD8F0; font-weight:700; margin-right:10px;" onclick="playIntro()">🎬 重播動畫</span>
-        <span style="cursor:pointer; color:#F0C665; font-weight:700;" onclick="resetDemo()">↺ 重置</span>
-      </span>
-    </div>
-    <div class="demo-steps" id="demoSteps"></div>
-  </nav>
 </div>
 
 <!-- Fullscreen Blessing Card Lightbox (for Screenshot) -->
@@ -1353,6 +1455,11 @@ const NPC_SVG = {
   `
 };
 
+// ==================== Cloud Sync & Local Persistence ====================
+// 部署好 Google Apps Script 網頁應用程式後，將 .exec 網址填入下方引號內即可自動紀錄到試算表
+const GAS_ENDPOINT_URL = '';
+const STORAGE_KEY = 'destinyQuest2027_v1';
+
 // ==================== Stage Host Passcodes (關主通關要旨／驗證碼) ====================
 // 每關為四字道義要旨（不出現在關卡文案中，防止考生猜測），並附一組關主備用數字碼
 const PASSCODES = {
@@ -1373,7 +1480,7 @@ const SECULAR_TARGETS = [
 
 // ==================== State ====================
 const state = {
-  step: 0,
+  step: 0, // 0:報到, 1:淨手, 'hub':自由選關地圖, 2:響鑼, 3:投壺, 4:心經點燈, 5:立愿表文, 6:文昌點榜, 7:圓滿賦歸
   name: '',
   coins: 0,
   washed: false,
@@ -1387,19 +1494,74 @@ const state = {
   s3Done: false,
   selectedVow: '內聖修持｜定心開智慧',
   s4Done: false,
-  stamped: false
+  stamped: false,
+  introSeen: false
 };
 
-const STEP_LABELS = [
-  '0.序章報到',
-  '1.淨手禮',
-  '2.響鑼沙包',
-  '3.投壺立志',
-  '4.心經點燈',
-  '5.立愿表文',
-  '6.文昌點榜',
-  '7.圓滿賦歸'
-];
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object') {
+      Object.assign(state, saved);
+      recalcTotalCoins();
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function syncProgressToCloud() {
+  if (!GAS_ENDPOINT_URL || !state.name) return;
+  try {
+    fetch(GAS_ENDPOINT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        name: state.name,
+        coins: state.coins,
+        s1Done: state.s1Done,
+        hitSecularItems: state.hitSecularItems,
+        daoHit: state.daoHit,
+        s2Done: state.s2Done,
+        goalText: state.goalText,
+        s3Done: state.s3Done,
+        selectedVow: state.selectedVow,
+        stamped: state.stamped
+      })
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+// 順序無關的金幣計算：三關可任意順序挑戰，總分精準一致
+function getStage2Earned() {
+  if (state.daoHit) return 25;
+  return Math.min(15, state.hitSecularItems.length * 5);
+}
+
+function recalcTotalCoins() {
+  const c1 = state.s1Done ? 15 : 0;
+  const c2 = state.s2Done ? getStage2Earned() : 0;
+  const c3 = state.s3Done ? 10 : 0;
+  state.coins = Math.min(50, c1 + c2 + c3);
+  return state.coins;
+}
+
+function countCompletedStations() {
+  return (state.s1Done ? 1 : 0) + (state.s2Done ? 1 : 0) + (state.s3Done ? 1 : 0);
+}
+
+function allStationsDone() {
+  return state.s1Done && state.s2Done && state.s3Done;
+}
 
 // ==================== Helpers ====================
 function showToast(msg) {
@@ -1407,57 +1569,55 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-function addCoinsTo(targetTotal, msg) {
-  if (state.coins < targetTotal) {
-    state.coins = targetTotal;
-    const pill = document.getElementById('coinPill');
-    pill.classList.add('bump');
-    setTimeout(() => pill.classList.remove('bump'), 350);
-    showToast(msg || `🪙 智慧金幣累積至 ${state.coins} 枚！`);
-  }
+function bumpCoins(msg) {
+  recalcTotalCoins();
+  const pill = document.getElementById('coinPill');
+  pill.classList.add('bump');
+  setTimeout(() => pill.classList.remove('bump'), 350);
+  showToast(msg || `🪙 智慧金幣累積至 ${state.coins} 枚！`);
   updateHUD();
 }
 
 function updateHUD() {
+  recalcTotalCoins();
   document.getElementById('hudName').textContent = state.name ? `考生｜${state.name}` : '準狀元・尚未報到';
   document.getElementById('coinCount').textContent = state.coins;
-  const pct = Math.round((state.step / (STEP_LABELS.length - 1)) * 100);
+
+  // 依據完成里程碑計算總進度（總共 7 格：報到、淨手、三關、立愿、點榜、賦歸）
+  let doneUnits = 0;
+  if (state.name && state.step !== 0) doneUnits += 1;
+  if (state.washed) doneUnits += 1;
+  doneUnits += countCompletedStations();
+  if (state.step === 5) doneUnits = Math.max(doneUnits, 5);
+  if (state.step === 6) doneUnits = 6;
+  if (state.step === 7) doneUnits = 7;
+
+  const pct = Math.round((doneUnits / 7) * 100);
   document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressLabel').textContent = `${STEP_LABELS[state.step].split('.')[1]} (${state.step}/${STEP_LABELS.length - 1})`;
 
-  const bar = document.getElementById('demoSteps');
-  bar.innerHTML = STEP_LABELS.map((label, idx) => {
-    const cls = idx === state.step ? 'active' : (idx < state.step ? 'done' : '');
-    return `<button class="demo-chip ${cls}" onclick="demoJump(${idx})">${label}</button>`;
-  }).join('');
+  const labelMap = {
+    0: '金榜報到',
+    1: '上樓淨手禮',
+    hub: `自由闖關 (${countCompletedStations()}/3 關)`,
+    2: '響鑼・丟沙包',
+    3: '投壺立志',
+    4: '祈福佛卡・心經點燈',
+    5: '後教室・立愿表文',
+    6: '佛堂・文昌點榜',
+    7: '圓滿賦歸'
+  };
+  document.getElementById('progressLabel').textContent = labelMap[state.step] || '進行中';
 }
 
-// 正常流程跳轉：絕對不覆蓋考生實際獲得的姓名與金幣
-function goStep(idx) {
-  state.step = idx;
+// 正常流程跳轉：保存狀態並滾動回頂端
+function goStep(nextStep) {
+  state.step = nextStep;
+  saveState();
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-// 底部 Demo 測試捷徑跳轉：僅在尚未輸入姓名時補上範例名，不覆蓋已獲得金幣
-function demoJump(idx) {
-  if (!state.name && idx > 0) state.name = '林明志';
-  state.step = idx;
-  render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function resetDemo() {
-  Object.assign(state, {
-    step: 0, name: '', coins: 0, washed: false, gongHits: 0, s1Done: false,
-    hitSecularItems: [], daoHit: false, s2Done: false, lampLit: false, goalText: '',
-    s3Done: false, selectedVow: '內聖修持｜定心開智慧', s4Done: false, stamped: false
-  });
-  render();
-  showToast('已重置 Demo，從報到開始體驗！');
 }
 
 // ==================== Render Stages ====================
@@ -1494,7 +1654,7 @@ function render() {
           </div>
           <div class="info-block">
             <div class="info-label">🧭 報到處現在要做什麼？</div>
-            <p class="info-body">1. 確認自己的姓名已登錄在現場「祈福金榜」上。<br>2. 領取實體「人生進階集點卡」與提袋。<br>3. 在下方輸入姓名，開啟手機闖關導覽！</p>
+            <p class="info-body">1. 確認自己的姓名已登錄在現場「祈福金榜」上。<br>2. 在下方輸入真實姓名開啟手機闖關導覽。<br>3. 完成報到後，請跟隨指引<strong>上樓進行淨手禮</strong>！（提袋與文具已先幫你放在稍後的教室座位上，輕裝上樓即可喔～）</p>
           </div>
         </div>
 
@@ -1502,20 +1662,20 @@ function render() {
           <p class="zone-title">✍️ 登錄祈福金榜・領取專屬闖關令</p>
           <input id="nameInput" class="input-field" type="text" placeholder="請輸入考生真實姓名（必填，將印於專屬金榜）" value="${state.name}" oninput="clearNameError()" />
           <p id="nameError" class="field-error" style="margin: -4px 0 10px; text-align:left;">⚠️ 請先輸入考生姓名，才能登錄金榜進入下一關喔！</p>
-          <button class="btn btn-red" onclick="startQuest()">🔥 金榜報到・開啟闖關之旅</button>
+          <button class="btn btn-red" onclick="startQuest()">🔥 金榜報到・上樓淨手去</button>
         </div>
       </div>
     `;
     return;
   }
 
-  // STEP 1: Handwashing Ritual
+  // STEP 1: Handwashing Ritual (Upstairs, 2 guides, no coins)
   if (state.step === 1) {
     c.innerHTML = `
       <div class="card">
         <div class="stage-tag-row">
-          <span class="stage-pill">💧 入場儀式</span>
-          <span class="stage-loc">📍 彌勒祖師像前｜14:10</span>
+          <span class="stage-pill">💧 上樓入場儀式</span>
+          <span class="stage-loc">📍 彌勒祖師像前｜淨手區</span>
         </div>
         <h2 class="stage-title serif">淨手禮・參駕彌勒祖師</h2>
         <p class="stage-subtitle">洗去備考煩躁與塵染，回歸清淨本心</p>
@@ -1524,7 +1684,7 @@ function render() {
           <div class="npc-avatar">${NPC_SVG.scholar}</div>
           <div class="npc-content">
             <div class="npc-name">🏮 引路小書童・墨寶</div>
-            <p class="npc-text">「<strong>${state.name}</strong>，進書院與佛堂前，古人一定會先『盥洗淨手』。把手上的塵埃洗掉，也順便把最近模擬考的緊張、雜念一起沖走吧！」</p>
+            <p class="npc-text">「<strong>${state.name}</strong>，歡迎上樓！現場有<strong>兩位前賢</strong>會引導你進行『盥洗淨手』。本階段是靜心儀式、不計智慧金幣，洗淨後就能開啟<strong>三大自由闖關</strong>囉！」</p>
           </div>
         </div>
 
@@ -1535,7 +1695,7 @@ function render() {
           </div>
           <div class="info-block">
             <div class="info-label">👣 現場行動指引</div>
-            <p class="info-body">請前往【彌勒祖師像】旁完成淨手，並向慈悲歡喜的彌勒祖師行禮問好。完成後點擊下方淨水盆，開啟第一關！</p>
+            <p class="info-body">請依照現場兩位淨手指引前賢的帶領完成淨手，並向慈悲歡喜的彌勒祖師行禮。完成後點擊下方淨水盆，進入<strong>自由闖關地圖</strong>！</p>
           </div>
         </div>
 
@@ -1544,24 +1704,108 @@ function render() {
           <button class="water-btn ${state.washed ? 'clean' : ''}" onclick="doWash()">
             ${state.washed ? '✨ 已淨心<br>清淨自在' : '💧 點擊淨手'}
           </button>
-          <p class="code-hint">${state.washed ? '身心已沉澱完成，準備敲響第一關的大鑼！' : '完成現場淨手與參駕後即可點擊'}</p>
+          <p class="code-hint">${state.washed ? '身心已沉澱完成！接下來三關不分先後順序，自由挑選出發！' : '完成現場淨手與參駕後即可點擊（不計智慧金幣）'}</p>
         </div>
 
-        <button class="btn btn-primary" ${state.washed ? '' : 'disabled'} onclick="goStep(2)">
-          前往第一關：響鑼・丟沙包 ➔
+        <button class="btn btn-primary" ${state.washed ? '' : 'disabled'} onclick="goStep('hub')">
+          🗺️ 開啟書院闖關地圖（自由選關） ➔
         </button>
       </div>
     `;
     return;
   }
 
-  // STEP 2: Stage 1 - Gong & Sandbag (15 coins)
-  if (state.step === 2) {
+  // STEP 'hub': Dynamic Free-Order 3-Station Map
+  if (state.step === 'hub') {
+    const doneCnt = countCompletedStations();
+    const s2Pts = getStage2Earned();
     c.innerHTML = `
       <div class="card">
         <div class="stage-tag-row">
-          <span class="stage-pill">🥇 第一關｜+15 金幣</span>
-          <span class="stage-loc">📍 闖關區 1｜14:10-15:10</span>
+          <span class="stage-pill">🗺️ 動態自由闖關（${doneCnt} / 3）</span>
+          <span class="stage-loc">📍 三大關卡區｜14:10-15:10</span>
+        </div>
+        <h2 class="stage-title serif">書院闖關地圖・自由分流</h2>
+        <p class="stage-subtitle">三關不分先後順序，哪關人少就先去哪關！</p>
+
+        <div class="hub-notice">
+          <div class="hub-notice-icon">🔀</div>
+          <div class="hub-notice-text">
+            【不分先後順序】直接觀察現場哪一關排隊人數最少，點下方對應關卡卡片就能開始！三關全部亮起 ✅ 後即可前往【佛堂後教室】。
+          </div>
+        </div>
+
+        <div class="npc-box">
+          <div class="npc-avatar">${NPC_SVG.scholar}</div>
+          <div class="npc-content">
+            <div class="npc-name">🏮 引路小書童・墨寶</div>
+            <p class="npc-text">
+              ${doneCnt === 0
+                ? `「<strong>${state.name}</strong>，前面這三關沒有固定順序喔！看到哪關空著就快去挑戰，如果排隊人變多，點進去後也能隨時退回地圖換別關！」`
+                : doneCnt < 3
+                ? `「太棒了 <strong>${state.name}</strong>！你已經完成 <strong>${doneCnt} 關</strong>、累積 <strong>${state.coins} 枚金幣</strong>囉！還剩 <strong>${3 - doneCnt} 關</strong>，快挑一關人少的繼續挑戰！」`
+                : `「恭喜 <strong>${state.name}</strong> 三關全數圓滿通關！共累積 <strong>${state.coins} 枚智慧金幣</strong>！請點擊下方按鈕前往【佛堂後教室】！」`}
+            </p>
+          </div>
+        </div>
+
+        <div class="quest-map-list">
+          <button class="quest-map-card ${state.s1Done ? 'done' : ''}" onclick="goStep(2)">
+            <div class="qm-icon">${state.s1Done ? '✅' : '🥁'}</div>
+            <div class="qm-body">
+              <div class="qm-title serif">響鑼・丟沙包</div>
+              <div class="qm-sub">【十五志於學】敲響大鑼明志，沙包積累真學問</div>
+              <div class="qm-meta">
+                <span class="qm-badge">🪙 +15 金幣</span>
+                <span class="qm-status">${state.s1Done ? '已通關 (+15)' : '點擊前往 ➔'}</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="quest-map-card ${state.s2Done ? 'done' : ''}" onclick="goStep(3)">
+            <div class="qm-icon">${state.s2Done ? '✅' : '🏺'}</div>
+            <div class="qm-body">
+              <div class="qm-title serif">投壺立志</div>
+              <div class="qm-sub">【三十而立 → 四十而不惑】體驗古禮，投向大道</div>
+              <div class="qm-meta">
+                <span class="qm-badge">🪙 世俗最高 +15／有道 +25</span>
+                <span class="qm-status">${state.s2Done ? `已通關 (+${s2Pts})` : '點擊前往 ➔'}</span>
+              </div>
+            </div>
+          </button>
+
+          <button class="quest-map-card ${state.s3Done ? 'done' : ''}" onclick="goStep(4)">
+            <div class="qm-icon">${state.s3Done ? '✅' : '🪷'}</div>
+            <div class="qm-body">
+              <div class="qm-title serif">祈福佛卡・心經點燈</div>
+              <div class="qm-sub">【五十而知天命】抄心經、領佛語小卡、點智慧燈</div>
+              <div class="qm-meta">
+                <span class="qm-badge">🪙 +10 金幣</span>
+                <span class="qm-status">${state.s3Done ? '已通關 (+10)' : '點擊前往 ➔'}</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <button class="btn ${allStationsDone() ? 'btn-red' : 'btn-primary'}" ${allStationsDone() ? '' : 'disabled'} onclick="goStep(5)">
+          ${allStationsDone()
+            ? '🎉 三關全數圓滿！前往【佛堂後教室】 ➔'
+            : `🔒 完成全部三關後解鎖下一階段（目前 ${doneCnt} / 3）`}
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  // STEP 2: Station A - Gong & Sandbag (+15 coins)
+  if (state.step === 2) {
+    const rem = 3 - countCompletedStations();
+    c.innerHTML = `
+      <div class="card">
+        <button class="back-map-btn" onclick="goStep('hub')">⬅ 返回闖關地圖（換別關排隊）</button>
+        <div class="stage-tag-row">
+          <span class="stage-pill">🥁 關卡｜+15 金幣</span>
+          <span class="stage-loc">📍 響鑼・丟沙包區</span>
         </div>
         <h2 class="stage-title serif">響鑼・丟沙包</h2>
         <p class="stage-subtitle">【十五志於學】鳴闖關之志，積累真學問</p>
@@ -1581,7 +1825,7 @@ function render() {
           </div>
           <div class="info-block">
             <div class="info-label">🎯 現場通關任務</div>
-            <p class="info-body">1. 大力敲響現場銅鑼，喊出自己的學習決心。<br>2. 完成丟沙包挑戰，聆聽關主宣布<strong>本關四字要旨（或驗證碼）</strong>並輸入，即可獲得 <strong>15 枚智慧金幣</strong>！</p>
+            <p class="info-body">1. 大力敲響現場銅鑼，喊出自己的學習決心。<br>2. 完成丟沙包挑戰，聆聽關主宣布<strong>本關四字要旨（或驗證碼）</strong>並輸入，即可獲得 <strong>+15 枚智慧金幣</strong>！</p>
           </div>
         </div>
 
@@ -1591,36 +1835,41 @@ function render() {
             <div class="gong-inner">志</div>
           </div>
           <p class="code-hint" id="gongHint">
-            ${state.s1Done ? '🎉 已通過關主驗證！獲得 15 枚智慧金幣！' : '點擊上方銅鑼敲響「志於學」之聲，完成現場挑戰後向關主領取通關密語'}
+            ${state.s1Done ? '🎉 已通過關主驗證！獲得 +15 枚智慧金幣！' : '點擊上方銅鑼敲響「志於學」之聲，完成現場挑戰後向關主領取通關密語'}
           </p>
 
           ${!state.s1Done ? `
             <div class="passcode-box">
-              <div class="passcode-label">🔐 第一關・關主通關驗證</div>
+              <div class="passcode-label">🔐 響鑼・丟沙包｜關主通關驗證</div>
               <div class="passcode-row">
                 <input id="codeS1" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
                 <button class="btn btn-gold" onclick="verifyStage1()">驗證通關</button>
               </div>
-              <p id="errS1" class="field-error">❌ 密語不正確喔，請向第一關關主確認！</p>
+              <p id="errS1" class="field-error">❌ 密語不正確喔，請向現場關主確認！</p>
             </div>
           ` : ''}
         </div>
 
-        <button class="btn btn-primary" ${state.s1Done ? '' : 'disabled'} onclick="goStep(3)">
-          前往第二關：投壺立志 ➔
-        </button>
+        ${state.s1Done ? (
+          allStationsDone()
+            ? `<button class="btn btn-red" onclick="goStep(5)">🎉 三關全數圓滿！前往【佛堂後教室】 ➔</button>`
+            : `<button class="btn btn-primary" onclick="goStep('hub')">🗺️ 返回闖關地圖・挑選下一關（還剩 ${rem} 關） ➔</button>`
+        ) : `<button class="btn btn-outline" onclick="goStep('hub')">⬅ 先返回闖關地圖選其他關</button>`}
       </div>
     `;
     return;
   }
 
-  // STEP 3: Stage 2 - Touhu (15 -> 30 -> 40 coins)
+  // STEP 3: Station B - Touhu (+0~15 secular, +25 if 道)
   if (state.step === 3) {
+    const rem = 3 - countCompletedStations();
+    const s2Preview = getStage2Earned();
     c.innerHTML = `
       <div class="card">
+        <button class="back-map-btn" onclick="goStep('hub')">⬅ 返回闖關地圖（換別關排隊）</button>
         <div class="stage-tag-row">
-          <span class="stage-pill">🥈 第二關｜累積至 40 金幣</span>
-          <span class="stage-loc">📍 闖關區 2｜投壺立志</span>
+          <span class="stage-pill">🏺 關卡｜最高 +25 金幣</span>
+          <span class="stage-loc">📍 投壺立志區</span>
         </div>
         <h2 class="stage-title serif">投壺立志</h2>
         <p class="stage-subtitle">【三十而立 → 四十而不惑】突破迷惘，投向大道</p>
@@ -1629,18 +1878,18 @@ function render() {
           <div class="npc-avatar">${NPC_SVG.confucius}</div>
           <div class="npc-content">
             <div class="npc-name">📜 至聖先師・夫子爺爺</div>
-            <p class="npc-text">「呵呵，投壺是古代士大夫修心養性的雅戲。你看眼前這些壺靶——財富、名利、地位固然誘人，但若沒有<strong>『道』</strong>作指引，很容易陷入『不三不四』的迷惘喔！」</p>
+            <p class="npc-text">「呵呵，投壺是古代士大夫修心養性的雅戲。你看眼前這些壺靶——世俗目標固然誘人，但若沒有<strong>『道』</strong>作指引，很容易陷入『不三不四』的迷惘喔！」</p>
           </div>
         </div>
 
         <div class="info-grid">
           <div class="info-block gold">
             <div class="info-label">💡 道義內涵 × 現代啟發</div>
-            <p class="info-body">現代人常追逐外在順遂與物質圓滿（人見人愛、萬眾矚目、左右逢源、應有盡有、財富自由、環遊世界、夢想成真），但世俗成就再多，金幣上限仍只到 <strong>30 枚（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，直接晉升至 <strong>40 枚金幣（四十而不惑）</strong>！</p>
+            <p class="info-body">現代人常追逐外在順遂與物質圓滿（人見人愛、萬眾矚目、左右逢源、應有盡有、財富自由、環遊世界、夢想成真），但世俗成就再多，本關上限仍只到 <strong>+15 枚（三十而立）</strong>；唯有在人生目標中加入核心的<strong>「道」</strong>，方能突破迷惑，直接獲得 <strong>+25 枚金幣（四十而不惑）</strong>！</p>
           </div>
           <div class="info-block">
             <div class="info-label">🏹 投壺計分規則（每人投 3～5 標）</div>
-            <p class="info-body">• 投中世俗目標：每中 1 項 <strong>+5 枚</strong>，上限 <strong>30 枚</strong>（多的不計）<br>• 投中核心【道】：不計其他，直接晉升 <strong>40 枚</strong>！<br>• 沒投中【道】或金幣較少也沒關係，完成投壺並輸入關主密語即可通關！</p>
+            <p class="info-body">• 投中世俗目標：每中 1 項 <strong>+5 枚</strong>，本關上限 <strong>+15 枚</strong>（多的不計）<br>• 投中核心【道】：不計其他，本關直接獲得 <strong>+25 枚</strong>！<br>• 沒投中【道】或金幣較少也沒關係，完成投壺並輸入關主密語即可通關！</p>
           </div>
         </div>
 
@@ -1653,45 +1902,49 @@ function render() {
           </div>
           <div style="margin-top:8px;">
             <button class="target-chip dao ${state.daoHit ? 'hit' : ''}" onclick="toggleDao()">
-              🎯 核心目標：【道】（投中直接 40 枚）
+              🎯 核心目標：【道】（投中本關直接 +25 枚）
             </button>
           </div>
           <p class="code-hint">
-            目前投壺結算：<strong>${calcStage2Coins()} 枚金幣</strong>
+            本關投壺可得：<strong>+${s2Preview} 枚金幣</strong>
             ${state.daoHit
-              ? '（🎯 已投中【道】！直接晉升 40 枚，上限 40）'
+              ? '（🎯 已投中【道】！本關滿額 +25 枚）'
               : (state.hitSecularItems.length > 0
-                ? '（世俗目標上限 30 枚；沒投中【道】也能直接輸入密語通關！）'
+                ? '（世俗目標本關上限 +15 枚；沒投中【道】也能直接輸入密語通關！）'
                 : '（請依實際投中項目勾選，沒投中也可以直接輸入關主密語通關）')}
           </p>
 
           ${!state.s2Done ? `
             <div class="passcode-box">
-              <div class="passcode-label">🔐 第二關・關主通關驗證</div>
+              <div class="passcode-label">🔐 投壺立志｜關主通關驗證</div>
               <div class="passcode-row">
                 <input id="codeS2" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
                 <button class="btn btn-gold" onclick="verifyStage2()">驗證通關</button>
               </div>
-              <p id="errS2" class="field-error">❌ 密語不正確喔，請向第二關關主確認！</p>
+              <p id="errS2" class="field-error">❌ 密語不正確喔，請向現場關主確認！</p>
             </div>
-          ` : `<p class="code-hint" style="color:var(--teal-dark); font-weight:800;">✅ 第二關已驗證通關！目前累積 ${state.coins} 枚智慧金幣！</p>`}
+          ` : `<p class="code-hint" style="color:var(--teal-dark); font-weight:800;">✅ 投壺立志已驗證通關（本關 +${s2Preview} 枚）！目前總金幣 ${state.coins} 枚！</p>`}
         </div>
 
-        <button class="btn btn-primary" ${state.s2Done ? '' : 'disabled'} onclick="goStep(4)">
-          前往第三關：祈福佛卡・心經點燈 ➔
-        </button>
+        ${state.s2Done ? (
+          allStationsDone()
+            ? `<button class="btn btn-red" onclick="goStep(5)">🎉 三關全數圓滿！前往【佛堂後教室】 ➔</button>`
+            : `<button class="btn btn-primary" onclick="goStep('hub')">🗺️ 返回闖關地圖・挑選下一關（還剩 ${rem} 關） ➔</button>`
+        ) : `<button class="btn btn-outline" onclick="goStep('hub')">⬅ 先返回闖關地圖選其他關</button>`}
       </div>
     `;
     return;
   }
 
-  // STEP 4: Stage 3 - Ribbon & Heart Sutra Lamp (40 -> 50 coins)
+  // STEP 4: Station C - Heart Sutra & Wisdom Lamp (+10 coins)
   if (state.step === 4) {
+    const rem = 3 - countCompletedStations();
     c.innerHTML = `
       <div class="card">
+        <button class="back-map-btn" onclick="goStep('hub')">⬅ 返回闖關地圖（換別關排隊）</button>
         <div class="stage-tag-row">
-          <span class="stage-pill">🥉 第三關｜集滿 50 金幣！</span>
-          <span class="stage-loc">📍 闖關區 3｜心經祈福區</span>
+          <span class="stage-pill">🪷 關卡｜+10 金幣</span>
+          <span class="stage-loc">📍 心經祈福區</span>
         </div>
         <h2 class="stage-title serif">祈福佛卡・心經點燈</h2>
         <p class="stage-subtitle">【五十而知天命】靜心抄經，點亮本自具足的智慧</p>
@@ -1700,7 +1953,7 @@ function render() {
           <div class="npc-avatar">${NPC_SVG.confucius}</div>
           <div class="npc-content">
             <div class="npc-name">📜 至聖先師・夫子爺爺</div>
-            <p class="npc-text">「突破迷惑之後，靜下心來寫下對自己的期許，並抄寫一段《心經》。當內心的浮躁平靜了，你就會看見上天賦予自己的使命與力量。」</p>
+            <p class="npc-text">「靜下心來寫下對自己的期許，並抄寫一段《心經》。當內心的浮躁平靜了，你就會看見上天賦予自己的使命與力量。」</p>
           </div>
         </div>
 
@@ -1711,13 +1964,13 @@ function render() {
           </div>
           <div class="info-block">
             <div class="info-label">🪷 現場通關流程</div>
-            <p class="info-body">1. 靜心抄寫《心經》片段。<br>2. 抄完心經後，領取一張專屬<strong>「佛語小卡」</strong>，並點亮一盞實體<strong>「智慧燈」</strong>。<br>3. 在下方填寫你的<strong>報考目標或立願目標</strong>（會印上最後專屬金榜！）並輸入關主密語，即可集滿 <strong>50 枚金幣</strong>！</p>
+            <p class="info-body">1. 靜心抄寫《心經》片段。<br>2. 抄完心經後，領取一張專屬<strong>「佛語小卡」</strong>，並點亮一盞實體<strong>「智慧燈」</strong>。<br>3. 在下方填寫你的<strong>報考目標或立願目標</strong>（會印上最後專屬金榜！）並輸入關主密語，即可獲得 <strong>+10 枚金幣</strong>！</p>
           </div>
         </div>
 
         <div class="interactive-zone">
           <p class="zone-title">🪷 寫下報考／立願目標（將放上專屬金榜），並點亮智慧燈</p>
-          <input id="goalInput" class="input-field" type="text" placeholder="請輸入你的報考目標或立願目標（例：考上理想高中／冷靜發揮實力）" value="${state.goalText}" oninput="state.goalText = this.value; clearGoalError();" />
+          <input id="goalInput" class="input-field" type="text" placeholder="請輸入你的報考目標或立願目標（例：考上理想高中／冷靜發揮實力）" value="${state.goalText}" oninput="state.goalText = this.value; clearGoalError(); saveState();" />
           <p id="goalError" class="field-error" style="margin: -4px 0 8px; text-align:left;">⚠️ 請先填寫你的報考目標或立願目標，之後會呈現在專屬金榜上喔！</p>
 
           <div class="lamp-stage ${state.lampLit ? 'lit' : ''}" onclick="lightLamp()">
@@ -1729,25 +1982,27 @@ function render() {
           </div>
           <p class="code-hint">
             ${!state.lampLit ? '填好目標後，點擊蓮花燈同步點亮心燈' :
-              !state.s3Done ? '✨ 心燈已點亮！請輸入第三關關主宣布的通關要旨，領取最後 10 枚金幣！' :
-              '🎉 智慧燈圓滿點亮！恭喜集滿 50 / 50 枚智慧金幣！'}
+              !state.s3Done ? '✨ 心燈已點亮！請輸入現場關主宣布的通關要旨，領取 +10 枚金幣！' :
+              '🎉 智慧燈圓滿點亮！已獲得 +10 枚智慧金幣！'}
           </p>
 
           ${state.lampLit && !state.s3Done ? `
             <div class="passcode-box">
-              <div class="passcode-label">🔐 第三關・關主通關驗證</div>
+              <div class="passcode-label">🔐 祈福佛卡・心經點燈｜關主通關驗證</div>
               <div class="passcode-row">
                 <input id="codeS3" class="input-field" type="text" placeholder="輸入關主宣布的四字要旨或驗證碼" />
                 <button class="btn btn-gold" onclick="verifyStage3()">驗證通關</button>
               </div>
-              <p id="errS3" class="field-error">❌ 密語不正確喔，請向第三關關主確認！</p>
+              <p id="errS3" class="field-error">❌ 密語不正確喔，請向現場關主確認！</p>
             </div>
           ` : ''}
         </div>
 
-        <button class="btn btn-red" ${state.s3Done ? '' : 'disabled'} onclick="goStep(5)">
-          🎉 完成第三關！解鎖【知命而立命】 ➔
-        </button>
+        ${state.s3Done ? (
+          allStationsDone()
+            ? `<button class="btn btn-red" onclick="goStep(5)">🎉 三關全數圓滿！前往【佛堂後教室】 ➔</button>`
+            : `<button class="btn btn-primary" onclick="goStep('hub')">🗺️ 返回闖關地圖・挑選下一關（還剩 ${rem} 關） ➔</button>`
+        ) : `<button class="btn btn-outline" onclick="goStep('hub')">⬅ 先返回闖關地圖選其他關</button>`}
       </div>
     `;
     return;
@@ -1773,14 +2028,14 @@ function render() {
           <div class="npc-avatar">${NPC_SVG.wenchang}</div>
           <div class="npc-content">
             <div class="npc-name">🖌️ 文昌帝君（降臨指引）</div>
-            <p class="npc-text">「恭喜 <strong>${state.name}</strong> 集滿 50 枚智慧金幣！懂得『知天命』之後，更重要的是學會<strong>『立命』</strong>——許下一個自己做得到、能利己利人的承諾，讓好運與實力一起落地生根。」</p>
+            <p class="npc-text">「恭喜 <strong>${state.name}</strong> 完成三大闖關，累積 <strong>${state.coins} 枚智慧金幣</strong>！懂得『知天命』之後，更重要的是學會<strong>『立命』</strong>——許下一個自己做得到、能利己利人的承諾，讓好運與實力一起落地生根。」</p>
           </div>
         </div>
 
         <div class="info-grid">
           <div class="info-block red">
             <div class="info-label">📍 下一步移動指引</div>
-            <p class="info-body">請帶著你的提袋與筆，移動至<strong>【佛堂後教室】</strong>！聆聽前賢見證與祈福意義說明後，親筆撰寫「祈福願文」與「立愿卡」。</p>
+            <p class="info-body">三關都完成了！請輕鬆移動至<strong>【佛堂後教室】</strong>入座——你的<strong>專屬提袋、文具與表文</strong>都已經貼心放在教室裡面的座位上囉！聆聽前賢見證後，親筆撰寫「祈福願文」與「立愿卡」。</p>
           </div>
         </div>
 
@@ -1908,7 +2163,7 @@ function render() {
           <div style="font-size:13px; color:var(--red-deep); font-weight:700; margin-top:4px;">前程萬丈・考運飛揚・知命立命！</div>
         </div>
 
-        <button class="btn btn-outline" onclick="resetDemo()">↺ 重新體驗整趟闖關 Demo</button>
+        <button class="btn btn-outline" onclick="goStep(6)">🔍 再次檢視／截圖我的專屬祈福卡</button>
       </div>
     `;
   }
@@ -1943,13 +2198,16 @@ function startQuest() {
     return;
   }
   state.name = val;
-  showToast(`📜 ${state.name} 已登錄祈福金榜！`);
+  saveState();
+  syncProgressToCloud();
+  showToast(`📜 ${state.name} 已登錄祈福金榜！請上樓淨手～`);
   goStep(1);
 }
 
 function doWash() {
   state.washed = true;
-  showToast('💧 淨手洗心完成！');
+  saveState();
+  showToast('💧 淨手洗心完成！可開啟闖關地圖自由選關！');
   render();
 }
 
@@ -1982,14 +2240,10 @@ function checkPasscode(stageKey, inputId, errId) {
 function verifyStage1() {
   if (!checkPasscode('s1', 'codeS1', 'errS1')) return;
   state.s1Done = true;
-  addCoinsTo(15, '🪙 第一關驗證通關！獲得 15 枚智慧金幣！');
+  bumpCoins('🪙 響鑼・丟沙包通關！獲得 +15 枚智慧金幣！');
+  saveState();
+  syncProgressToCloud();
   render();
-}
-
-function calcStage2Coins() {
-  const base = 15;
-  if (state.daoHit) return 40;
-  return Math.min(30, base + state.hitSecularItems.length * 5);
 }
 
 function toggleSecular(label) {
@@ -2000,30 +2254,27 @@ function toggleSecular(label) {
   } else {
     state.hitSecularItems.push(label);
   }
-  state.coins = calcStage2Coins();
-  updateHUD();
+  saveState();
   render();
 }
 
 function toggleDao() {
   if (state.s2Done) return;
   state.daoHit = !state.daoHit;
-  state.coins = calcStage2Coins();
   if (state.daoHit) {
-    showToast('🎯 投中核心【道】！本關金幣直接晉升 40 枚！');
+    showToast('🎯 投中核心【道】！本關驗證後將直接獲得 +25 枚金幣！');
   }
-  updateHUD();
+  saveState();
   render();
 }
 
 function verifyStage2() {
   if (!checkPasscode('s2', 'codeS2', 'errS2')) return;
   state.s2Done = true;
-  state.coins = calcStage2Coins();
-  const pill = document.getElementById('coinPill');
-  pill.classList.add('bump');
-  setTimeout(() => pill.classList.remove('bump'), 350);
-  showToast(`🎯 第二關通關！目前累積 ${state.coins} 枚智慧金幣！`);
+  const pts = getStage2Earned();
+  bumpCoins(`🎯 投壺立志通關（+${pts} 枚）！目前總計 ${recalcTotalCoins()} 枚金幣！`);
+  saveState();
+  syncProgressToCloud();
   render();
 }
 
@@ -2044,7 +2295,8 @@ function lightLamp() {
   }
   state.goalText = val;
   state.lampLit = true;
-  showToast('🪷 心燈已點亮！請輸入第三關關主密語領取 +10 金幣');
+  saveState();
+  showToast('🪷 心燈已點亮！請輸入關主密語領取 +10 金幣');
   render();
 }
 
@@ -2056,19 +2308,24 @@ function verifyStage3() {
   }
   if (!checkPasscode('s3', 'codeS3', 'errS3')) return;
   state.s3Done = true;
-  const finalCoins = Math.min(50, state.coins + 10);
-  addCoinsTo(finalCoins, `🪷 第三關通關（+10 金幣）！累積 ${finalCoins} / 50 枚！`);
+  bumpCoins(`🪷 祈福佛卡・心經點燈通關（+10 枚）！總計 ${recalcTotalCoins()} 枚金幣！`);
+  saveState();
+  syncProgressToCloud();
   render();
 }
 
 function selectVow(key) {
   state.selectedVow = key;
-  showToast(`已預選立愿方向：【${key}】`);
+  saveState();
+  syncProgressToCloud();
+  showToast(`已選定立愿方向：【${key}】`);
   render();
 }
 
 function stampGoldList() {
   state.stamped = true;
+  saveState();
+  syncProgressToCloud();
   showToast('🖌️ 文昌金筆點榜完成！點擊卡片可全螢幕截圖！');
   render();
 }
@@ -2358,12 +2615,19 @@ function playIntro() {
 
 function finishIntro() {
   clearIntroTimers();
+  state.introSeen = true;
+  saveState();
   document.getElementById('introOverlay').classList.add('hidden');
 }
 
-// Init
+// Init: 若考生曾報到或看過動畫，重新整理會自動恢復進度不重播動畫
+const hadSaved = loadState();
 render();
-playIntro();
+if (hadSaved && (state.introSeen || state.name)) {
+  document.getElementById('introOverlay').classList.add('hidden');
+} else {
+  playIntro();
+}
 </script>
 </body>
 </html>
