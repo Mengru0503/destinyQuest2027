@@ -1478,6 +1478,14 @@ const SECULAR_TARGETS = [
   '🌈 夢想成真'
 ];
 
+const VOW_OPTIONS = [
+  { key: '清靜茹素', tag: '一、清靜', title: '清靜身心・茹素禮佛', desc: '茹素祈福（連續天數／早餐／初一十五／週一無肉日）與禮佛' },
+  { key: '孝順父母', tag: '二、孝順', title: '孝順感恩・語氣柔和', desc: '我可以做到語氣柔和、不頂嘴、使父母安心' },
+  { key: '道場服務', tag: '三、服務', title: '道場服務・六大功能組', desc: '我願意參加服務（六大功能組）' },
+  { key: '參與活動', tag: '四、活動', title: '參與活動・營隊與表演', desc: '我願意參加活動（營隊、表演）' },
+  { key: '公益志工', tag: '五、公益', title: '公益環保・志工整潔', desc: '我願意參加公益環保或志工打掃整潔' }
+];
+
 // ==================== State ====================
 const state = {
   step: 0, // 0:報到, 1:淨手, 'hub':自由選關地圖, 2:響鑼, 3:投壺, 4:心經點燈, 5:立愿表文, 6:文昌點榜, 7:圓滿賦歸
@@ -1492,11 +1500,18 @@ const state = {
   lampLit: false,
   goalText: '',
   s3Done: false,
-  selectedVow: '內聖修持｜定心開智慧',
+  selectedVows: ['清靜茹素'],
   s4Done: false,
   stamped: false,
   introSeen: false
 };
+
+function getVowDisplayText() {
+  const list = Array.isArray(state.selectedVows) ? state.selectedVows : [];
+  if (list.length === 0) return '（請選擇立愿方向）';
+  if (list.length >= VOW_OPTIONS.length) return '願力超能量・五願圓滿';
+  return list.join('・');
+}
 
 function saveState() {
   try {
@@ -1511,6 +1526,9 @@ function loadState() {
     const saved = JSON.parse(raw);
     if (saved && typeof saved === 'object') {
       Object.assign(state, saved);
+      if (!Array.isArray(state.selectedVows) || state.selectedVows.length === 0) {
+        state.selectedVows = ['清靜茹素'];
+      }
       recalcTotalCoins();
       return true;
     }
@@ -1534,7 +1552,7 @@ function syncProgressToCloud() {
         s2Done: state.s2Done,
         goalText: state.goalText,
         s3Done: state.s3Done,
-        selectedVow: state.selectedVow,
+        selectedVow: (state.selectedVows || []).join('、'),
         stamped: state.stamped
       })
     }).catch(() => {});
@@ -2010,11 +2028,7 @@ function render() {
 
   // STEP 5: Petition & Vow Card (15:10-15:50)
   if (state.step === 5) {
-    const vows = [
-      { key: '內聖修持｜定心開智慧', tag: '內聖修持', title: '內聖修持｜定心開智慧', desc: '安定身心、涵養德性，在面對壓力與挑戰時保持清明智慧。' },
-      { key: '班程精進｜法喜廣結緣', tag: '班程精進', title: '班程精進｜法喜廣結緣', desc: '持續參與道場班程精進學習，並邀約親友同行、法喜廣結善緣。' },
-      { key: '道場護持｜服務回饋', tag: '道場護持', title: '道場護持｜服務回饋', desc: '學習感恩與付出，在能力所及之處服務道場、回饋大眾。' }
-    ];
+    const selectedCount = (state.selectedVows || []).length;
     c.innerHTML = `
       <div class="card">
         <div class="stage-tag-row">
@@ -2040,19 +2054,25 @@ function render() {
         </div>
 
         <div class="interactive-zone">
-          <p class="zone-title">📌 先在手機構思你的「立愿方向」（點選一個）</p>
-          ${vows.map(v => `
-            <div class="vow-option ${state.selectedVow === v.key ? 'selected' : ''}" onclick="selectVow('${v.key}')">
-              <span class="vow-tag">${v.tag}</span>
-              <div>
-                <div style="font-size:13.5px; font-weight:800; color:var(--teal-dark);">${v.title}</div>
-                <div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">${v.desc}</div>
+          <p class="zone-title">📌 勾選你的「願力超能量」立愿方向（可複選，至少 1 項）</p>
+          ${VOW_OPTIONS.map(v => {
+            const isSel = (state.selectedVows || []).includes(v.key);
+            return `
+              <div class="vow-option ${isSel ? 'selected' : ''}" onclick="toggleVow('${v.key}')">
+                <span class="vow-tag">${isSel ? '✓ ' : ''}${v.tag}</span>
+                <div>
+                  <div style="font-size:13.5px; font-weight:800; color:var(--teal-dark);">${v.title}</div>
+                  <div style="font-size:12px; color:var(--ink-soft); margin-top:2px;">${v.desc}</div>
+                </div>
               </div>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
+          <p class="code-hint">
+            已選 <strong>${selectedCount}</strong> 項｜將印於祈福卡：<strong>${getVowDisplayText()}</strong>
+          </p>
         </div>
 
-        <button class="btn btn-primary" onclick="goStep(6)">
+        <button class="btn btn-primary" ${selectedCount > 0 ? '' : 'disabled'} onclick="confirmVowAndNext()">
           完成撰寫・進入佛堂莊嚴祈福儀式 ➔
         </button>
       </div>
@@ -2315,12 +2335,26 @@ function verifyStage3() {
   render();
 }
 
-function selectVow(key) {
-  state.selectedVow = key;
+function toggleVow(key) {
+  if (!Array.isArray(state.selectedVows)) state.selectedVows = [];
+  const idx = state.selectedVows.indexOf(key);
+  if (idx >= 0) {
+    state.selectedVows.splice(idx, 1);
+  } else {
+    state.selectedVows.push(key);
+  }
   saveState();
   syncProgressToCloud();
-  showToast(`已選定立愿方向：【${key}】`);
   render();
+}
+
+function confirmVowAndNext() {
+  if (!Array.isArray(state.selectedVows) || state.selectedVows.length === 0) {
+    showToast('⚠️ 請至少勾選 1 項「願力超能量」立愿方向！');
+    return;
+  }
+  syncProgressToCloud();
+  goStep(6);
 }
 
 function stampGoldList() {
@@ -2406,7 +2440,7 @@ function drawBlessingCard() {
   const coinsLabel = state.coins >= 50 ? '50 / 50 圓滿' : `${state.coins} / 50 枚`;
   drawCardCenteredText(ctx, coinsLabel, 710, 748, 440, 44, '#8f241a', 23);
   drawCardCenteredText(ctx, state.goalText || '金榜題名', 710, 910, 440, 44, '#8f241a', 23);
-  drawCardCenteredText(ctx, state.selectedVow || '內聖修持｜定心開智慧', 710, 1072, 440, 40, '#8f241a', 22);
+  drawCardCenteredText(ctx, getVowDisplayText(), 710, 1072, 440, 38, '#8f241a', 20);
 
   // 若已完成文昌金筆圈榜蓋印，於右下角留白處蓋上清晰硃砂落款印（避免與酒紅姓名框重疊）
   if (state.stamped) {
