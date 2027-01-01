@@ -1509,7 +1509,7 @@ const state = {
 function getVowDisplayText() {
   const list = Array.isArray(state.selectedVows) ? state.selectedVows : [];
   if (list.length === 0) return '（請選擇立愿方向）';
-  if (list.length >= VOW_OPTIONS.length) return '願力超能量・五願圓滿';
+  if (list.length >= VOW_OPTIONS.length) return '五愿圓滿';
   return list.join('・');
 }
 
@@ -2416,7 +2416,7 @@ function drawCardCenteredText(ctx, text, x, y, maxWidth, startSize, color, minSi
 function getVowCardLines() {
   const list = Array.isArray(state.selectedVows) ? state.selectedVows : [];
   if (list.length === 0) return ['（未填寫）'];
-  if (list.length >= VOW_OPTIONS.length) return ['願力超能量・五願圓滿'];
+  if (list.length >= VOW_OPTIONS.length) return ['五愿圓滿'];
   if (list.length <= 2) return [list.join('・')];
   // 選 3 或 4 項時，每行最多放 2 個願，自動換成兩行讓字體大又好讀！
   return [
