@@ -2413,6 +2413,50 @@ function drawCardCenteredText(ctx, text, x, y, maxWidth, startSize, color, minSi
   ctx.restore();
 }
 
+function getVowCardLines() {
+  const list = Array.isArray(state.selectedVows) ? state.selectedVows : [];
+  if (list.length === 0) return ['（未填寫）'];
+  if (list.length >= VOW_OPTIONS.length) return ['願力超能量・五願圓滿'];
+  if (list.length <= 2) return [list.join('・')];
+  // 選 3 或 4 項時，每行最多放 2 個願，自動換成兩行讓字體大又好讀！
+  return [
+    list.slice(0, 2).join('・'),
+    list.slice(2).join('・')
+  ];
+}
+
+function splitGoalLines(text) {
+  const val = (text || '金榜題名').trim();
+  if (val.length <= 12) return [val];
+  const mid = Math.ceil(val.length / 2);
+  return [val.slice(0, mid), val.slice(mid)];
+}
+
+function drawCardMultilineText(ctx, lines, x, y, maxWidth, startSize, color, minSize = 26) {
+  if (!lines || lines.length <= 1) {
+    drawCardCenteredText(ctx, (lines && lines[0]) || '（未填寫）', x, y, maxWidth, startSize, color, minSize);
+    return;
+  }
+  // 計算兩行都能容納的最大統一字級
+  let size = startSize;
+  for (const line of lines) {
+    size = Math.min(size, fitCardFont(ctx, line, maxWidth, size, minSize));
+  }
+  const lineGap = Math.round(size * 1.28);
+  const startY = y - ((lines.length - 1) * lineGap) / 2;
+  ctx.save();
+  ctx.font = `700 ${size}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.shadowColor = 'rgba(255,250,240,.35)';
+  ctx.shadowBlur = 2;
+  lines.forEach((line, i) => {
+    ctx.fillText(line, x, startY + i * lineGap, maxWidth);
+  });
+  ctx.restore();
+}
+
 function drawBlessingCard() {
   const canvas = document.getElementById('blessingCardCanvas');
   if (!canvas) return;
@@ -2436,11 +2480,13 @@ function drawBlessingCard() {
   // 姓名：直接置中繪製於底圖中央酒紅金框牌匾內
   drawCardCenteredText(ctx, state.name || '準狀元', 512, 564, 480, 60, '#fffaf0', 30);
 
-  // 三項動態資料：智慧金幣 / 目標 / 立愿方向
+  // 三項動態資料：智慧金幣 / 目標（長句自動兩行） / 立愿方向（每行最多兩願，大字好讀）
   const coinsLabel = state.coins >= 50 ? '50 / 50 圓滿' : `${state.coins} / 50 枚`;
-  drawCardCenteredText(ctx, coinsLabel, 710, 748, 440, 44, '#8f241a', 23);
-  drawCardCenteredText(ctx, state.goalText || '金榜題名', 710, 910, 440, 44, '#8f241a', 23);
-  drawCardCenteredText(ctx, getVowDisplayText(), 710, 1072, 440, 38, '#8f241a', 20);
+  drawCardCenteredText(ctx, coinsLabel, 710, 748, 440, 44, '#8f241a', 24);
+  const goalLines = splitGoalLines(state.goalText || '金榜題名');
+  drawCardMultilineText(ctx, goalLines, 710, 910, 440, goalLines.length > 1 ? 36 : 44, '#8f241a', 26);
+  const vowLines = getVowCardLines();
+  drawCardMultilineText(ctx, vowLines, 710, 1072, 440, vowLines.length > 1 ? 37 : 42, '#8f241a', 28);
 
   // 若已完成文昌金筆圈榜蓋印，於右下角留白處蓋上清晰硃砂落款印（避免與酒紅姓名框重疊）
   if (state.stamped) {
