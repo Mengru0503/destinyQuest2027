@@ -89,6 +89,73 @@
     color: var(--teal-dark);
     font-weight: 700;
   }
+  .hud-edit-btn {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    background: rgba(200, 150, 62, 0.16);
+    border: 1px solid rgba(200, 150, 62, 0.55);
+    color: var(--teal-dark);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1.4;
+  }
+  .hud-edit-btn.show { display: inline-flex; }
+  .hud-edit-btn:active { transform: scale(0.95); }
+  .stage-top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .stage-top-actions .back-map-btn { margin-bottom: 0; }
+  .edit-name-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(18, 28, 34, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .edit-name-modal.open { display: flex; }
+  .edit-name-dialog {
+    width: 100%;
+    max-width: 380px;
+    background: #FFFDF7;
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    text-align: left;
+  }
+  .edit-name-title {
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--teal-dark);
+    margin: 0 0 6px;
+  }
+  .edit-name-desc {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+    line-height: 1.55;
+  }
+  .edit-name-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .edit-name-actions .btn { flex: 1; padding: 11px 12px; font-size: 14px; }
   .player-seal {
     width: 26px; height: 26px;
     border-radius: 6px;
@@ -1322,6 +1389,7 @@
       <div class="player-badge">
         <div class="player-seal">榜</div>
         <span id="hudName">準狀元・尚未報到</span>
+        <button id="hudEditNameBtn" class="hud-edit-btn" type="button" onclick="openEditNameModal()" title="修改考生姓名">✎ 改名</button>
       </div>
       <div class="coin-pill" id="coinPill">
         <div class="coin-icon">智</div>
@@ -1353,6 +1421,20 @@
   <div class="fs-bottombar">
     <button class="btn btn-gold" style="width:auto; padding:10px 18px; font-size:13.5px;" onclick="downloadBlessingCard()">💾 下載 PNG 祈福卡</button>
     <button class="btn btn-primary" style="width:auto; padding:10px 16px; font-size:13.5px;" onclick="closeFullscreenCard()">返回流程</button>
+  </div>
+</div>
+
+<!-- Edit Name Modal -->
+<div class="edit-name-modal" id="editNameModal" onclick="handleEditNameBackdrop(event)">
+  <div class="edit-name-dialog" onclick="event.stopPropagation()">
+    <h3 class="edit-name-title serif">✏️ 修改考生姓名</h3>
+    <p class="edit-name-desc">修改後會<strong>保留所有智慧金幣與闖關進度</strong>，並立即更新專屬祈福卡與後台紀錄。</p>
+    <input id="editNameInput" class="input-field" type="text" placeholder="請輸入正確的考生姓名" oninput="clearEditNameError()" onkeydown="if(event.key==='Enter'){saveEditedName();}" />
+    <p id="editNameError" class="field-error" style="margin: -4px 0 10px; text-align:left;">⚠️ 姓名不可空白喔！</p>
+    <div class="edit-name-actions">
+      <button class="btn btn-outline" type="button" onclick="closeEditNameModal()">取消</button>
+      <button class="btn btn-gold" type="button" onclick="saveEditedName()">✅ 儲存修改</button>
+    </div>
   </div>
 </div>
 
@@ -1602,6 +1684,8 @@ function bumpCoins(msg) {
 function updateHUD() {
   recalcTotalCoins();
   document.getElementById('hudName').textContent = state.name ? `考生｜${state.name}` : '準狀元・尚未報到';
+  const editBtn = document.getElementById('hudEditNameBtn');
+  if (editBtn) editBtn.classList.toggle('show', Boolean(state.name));
   document.getElementById('coinCount').textContent = state.coins;
 
   // 依據完成里程碑計算總進度（總共 7 格：報到、淨手、三關、立愿、點榜、賦歸）
@@ -2084,7 +2168,10 @@ function render() {
   if (state.step === 6) {
     c.innerHTML = `
       <div class="card">
-        <button class="back-map-btn" onclick="goStep(5)">⬅ 返回修改立愿方向</button>
+        <div class="stage-top-actions">
+          <button class="back-map-btn" onclick="goStep(5)">⬅ 返回修改立愿方向</button>
+          <button class="back-map-btn" onclick="openEditNameModal()">✏️ 修改姓名</button>
+        </div>
         <div class="stage-tag-row">
           <span class="stage-pill">🏮 莊嚴祈福儀式</span>
           <span class="stage-loc">📍 佛堂｜15:50-16:50</span>
@@ -2196,6 +2283,59 @@ function clearNameError() {
   const err = document.getElementById('nameError');
   if (inp) inp.classList.remove('invalid');
   if (err) err.classList.remove('show');
+}
+
+function clearEditNameError() {
+  const inp = document.getElementById('editNameInput');
+  const err = document.getElementById('editNameError');
+  if (inp) inp.classList.remove('invalid');
+  if (err) err.classList.remove('show');
+}
+
+function openEditNameModal() {
+  const modal = document.getElementById('editNameModal');
+  const inp = document.getElementById('editNameInput');
+  if (!modal || !inp) return;
+  clearEditNameError();
+  inp.value = state.name || '';
+  modal.classList.add('open');
+  setTimeout(() => {
+    inp.focus();
+    inp.select();
+  }, 60);
+}
+
+function closeEditNameModal() {
+  const modal = document.getElementById('editNameModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function handleEditNameBackdrop(e) {
+  if (e.target && e.target.id === 'editNameModal') {
+    closeEditNameModal();
+  }
+}
+
+function saveEditedName() {
+  const inp = document.getElementById('editNameInput');
+  const err = document.getElementById('editNameError');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) {
+    inp.classList.remove('invalid');
+    void inp.offsetWidth;
+    inp.classList.add('invalid');
+    if (err) err.classList.add('show');
+    inp.focus();
+    return;
+  }
+  state.name = val;
+  saveState();
+  syncProgressToCloud();
+  closeEditNameModal();
+  updateHUD();
+  render();
+  showToast(`✏️ 姓名已更正為「${state.name}」！`);
 }
 
 function clearGoalError() {
